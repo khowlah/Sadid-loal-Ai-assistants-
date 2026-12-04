@@ -35,6 +35,11 @@ class DocumentRepository {
     await db.delete('documents', where: 'id = ?', whereArgs: [id]);
   }
 
+  Future<void> deletePagesByDocumentId(String documentId) async {
+    final db = await _dbHelper.database;
+    await db.delete('document_pages', where: 'document_id = ?', whereArgs: [documentId]);
+  }
+
   Future<void> insertPages(List<DocumentPageEntity> pages) async {
     final db = await _dbHelper.database;
     final batch = db.batch();

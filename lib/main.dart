@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'features/main_navigation_screen.dart';
+import 'features/shared/theme/sadeed_theme.dart';
+import 'features/splash/splash_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -16,7 +18,12 @@ class SadidApp extends StatefulWidget {
 
 class _SadidAppState extends State<SadidApp> {
   // الافتراضي هو اللغة العربية
-  final Locale _locale = const Locale('ar');
+  Locale _locale = const Locale('ar');
+
+  void _setLocale(Locale newLocale) {
+    if (_locale == newLocale) return;
+    setState(() => _locale = newLocale);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -33,17 +40,13 @@ class _SadidAppState extends State<SadidApp> {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      theme: ThemeData(
-        useMaterial3: true,
-        colorSchemeSeed: Colors.deepPurple,
-        scaffoldBackgroundColor: const Color(0xFFFBFBFD),
-        appBarTheme: const AppBarTheme(
-          elevation: 0,
-          backgroundColor: Colors.white,
-          foregroundColor: Colors.black87,
+      theme: SadeedTheme.lightTheme(),
+      home: SplashOverlayShell(
+        child: MainNavigationScreen(
+          currentLocale: _locale,
+          onLocaleChanged: _setLocale,
         ),
       ),
-      home: const MainNavigationScreen(),
     );
   }
 }

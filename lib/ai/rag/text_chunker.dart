@@ -23,7 +23,8 @@ class TextChunker {
     this.chunkOverlap = 100,
   });
 
-  /// Chunks text page-by-page to guarantee 100% accurate page attribution
+  /// Chunks text page-by-page while respecting Arabic sentence boundaries,
+  /// headings, lists, and whole-word overlap.
   List<ChunkData> chunkPages(List<Map<String, dynamic>> pages) {
     final List<ChunkData> allChunks = [];
 
@@ -34,7 +35,6 @@ class TextChunker {
 
       if (text.isEmpty) continue;
 
-      // If page text is within chunk size, keep it as one coherent chunk
       if (text.length <= chunkSize) {
         allChunks.add(ChunkData(
           content: text,
@@ -45,12 +45,19 @@ class TextChunker {
         continue;
       }
 
-      // Break page into paragraphs or sentences
       final segments = _splitIntoSegments(text);
       String currentChunk = '';
 
       for (final segment in segments) {
-        if ((currentChunk.length + segment.length) > chunkSize && currentChunk.isNotEmpty) {
+        final isHeading = _looksLikeHeading(segment);
+
+        // If adding the segment exceeds chunkSize (and we already have substantial content)
+        // start a new chunk, but avoid splitting right after a short heading so the heading stays with its explanation.
+        final currentIsJustShortHeading = currentChunk.trim().length <= 65 && _looksLikeHeading(currentChunk.trim());
+
+        if ((currentChunk.length + segment.length) > chunkSize &&
+            currentChunk.isNotEmpty &&
+            !currentIsJustShortHeading) {
           allChunks.add(ChunkData(
             content: currentChunk.trim(),
             pageStart: pageNumber,
@@ -58,12 +65,18 @@ class TextChunker {
             pageId: pageId,
           ));
 
-          // Overlap: keep the last portion
-          if (currentChunk.length > chunkOverlap) {
-            currentChunk = currentChunk.substring(currentChunk.length - chunkOverlap);
+          // Preserve whole-word overlap from tail of previous chunk (unless new segment is a clear section heading)
+          if (!isHeading && currentChunk.length > chunkOverlap) {
+            final rawTail = currentChunk.substring(currentChunk.length - chunkOverlap);
+            final spaceIdx = rawTail.indexOf(' ');
+            currentChunk = (spaceIdx != -1 && spaceIdx + 1 < rawTail.length)
+                ? rawTail.substring(spaceIdx + 1).trim()
+                : '';
+          } else {
+            currentChunk = '';
           }
         }
-        currentChunk += (currentChunk.isEmpty ? '' : ' ') + segment;
+        currentChunk += (currentChunk.isEmpty ? '' : (isHeading ? '\n' : ' ')) + segment;
       }
 
       if (currentChunk.trim().isNotEmpty) {
@@ -79,8 +92,14 @@ class TextChunker {
     return allChunks;
   }
 
+  bool _looksLikeHeading(String line) {
+    final trimmed = line.trim();
+    if (trimmed.isEmpty || trimmed.length > 80) return false;
+    if (trimmed.endsWith(':') || trimmed.endsWith('：')) return true;
+    return RegExp(r'^(?:الفصل|الوحدة|الدرس|المبحث|المحور|Chapter|Section|Unit)\b').hasMatch(trimmed);
+  }
+
   List<String> _splitIntoSegments(String text) {
-    // Split by paragraphs first, then by sentence terminators (both Arabic and English)
     final lines = text.split(RegExp(r'\n+'));
     final List<String> segments = [];
 
@@ -88,7 +107,7 @@ class TextChunker {
       final trimmed = line.trim();
       if (trimmed.isEmpty) continue;
 
-      // Split by Arabic and English punctuation: . ! ? ؟
+      // Split by Arabic and English sentence terminators while keeping numbered lists coherent
       final sentences = trimmed.split(RegExp(r'(?<=[.!?؟])\s+'));
       for (final s in sentences) {
         final st = s.trim();

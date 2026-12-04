@@ -102,6 +102,8 @@ class DocumentEntity {
   final bool extractedTextAvailable;
   final bool needsOcr;
   final String embeddingModelId;
+  final String? documentSummary;
+  final String? documentOutline;
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? lastProcessedAt;
@@ -121,6 +123,8 @@ class DocumentEntity {
     this.extractedTextAvailable = false,
     this.needsOcr = false,
     this.embeddingModelId = 'local-minilm-v2',
+    this.documentSummary,
+    this.documentOutline,
     required this.createdAt,
     required this.updatedAt,
     this.lastProcessedAt,
@@ -142,6 +146,8 @@ class DocumentEntity {
       'extracted_text_available': extractedTextAvailable ? 1 : 0,
       'needs_ocr': needsOcr ? 1 : 0,
       'embedding_model_id': embeddingModelId,
+      'document_summary': documentSummary,
+      'document_outline': documentOutline,
       'created_at': createdAt.toUtc().toIso8601String(),
       'updated_at': updatedAt.toUtc().toIso8601String(),
       'last_processed_at': lastProcessedAt?.toUtc().toIso8601String(),
@@ -167,6 +173,8 @@ class DocumentEntity {
       extractedTextAvailable: (map['extracted_text_available'] as int? ?? 0) == 1,
       needsOcr: (map['needs_ocr'] as int? ?? 0) == 1,
       embeddingModelId: map['embedding_model_id'] as String? ?? 'local-minilm-v2',
+      documentSummary: map['document_summary'] as String?,
+      documentOutline: map['document_outline'] as String?,
       createdAt: DateTime.parse(map['created_at'] as String),
       updatedAt: DateTime.parse(map['updated_at'] as String),
       lastProcessedAt: map['last_processed_at'] != null

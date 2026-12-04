@@ -104,7 +104,7 @@ class StudyService implements StudyServiceContract {
 
     final quiz = QuizEntity(
       id: quizId,
-      title: 'اختبار: ${doc?.title ?? "مستند دراسي"}',
+      title: 'اختبار: ${ArabicTextNormalizer.fix(doc?.title ?? "مستند دراسي")}',
       documentId: documentId,
       createdAt: DateTime.now().toUtc(),
       difficulty: difficulty,
@@ -178,17 +178,29 @@ class StudyService implements StudyServiceContract {
     return attempt;
   }
 
+  final Map<String, Map<String, bool>> _dailyAnsweredBySession = {};
+
   @override
   Future<List<FlashcardEntity>> generateFlashcards({
     required String documentId,
     int count = 10,
   }) async {
     final chunks = await _docRepo.getChunksForDocument(documentId);
-    final List<FlashcardEntity> cards = [];
+    final existingCards = await _studyRepo.getAllFlashcards(documentId: documentId);
+    final existingChunkIds = existingCards
+        .map((c) => c.sourceChunkId)
+        .whereType<String>()
+        .toSet();
 
-    final targetCount = min(count, chunks.length);
+    // Prefer chunks not yet turned into flashcards; if all used, shuffle for variety
+    final unusedChunks = chunks.where((c) => !existingChunkIds.contains(c.id)).toList();
+    final candidateChunks = unusedChunks.isNotEmpty ? unusedChunks : (List.of(chunks)..shuffle());
+
+    final List<FlashcardEntity> cards = [];
+    final targetCount = min(count, candidateChunks.length);
+
     for (int i = 0; i < targetCount; i++) {
-      final chunk = chunks[i];
+      final chunk = candidateChunks[i];
       final cleanChunkContent = ArabicTextNormalizer.fix(chunk.content);
       final sentences = cleanChunkContent
           .split(RegExp(r'(?<=[.!?؟\n])\s+'))
@@ -213,7 +225,9 @@ class StudyService implements StudyServiceContract {
       ));
     }
 
-    await _studyRepo.insertFlashcards(cards);
+    if (cards.isNotEmpty) {
+      await _studyRepo.insertFlashcards(cards);
+    }
     return cards;
   }
 
@@ -223,7 +237,9 @@ class StudyService implements StudyServiceContract {
     required int rating, // 1 to 5
   }) async {
     final allCards = await _studyRepo.getAllFlashcards();
-    final card = allCards.firstWhere((c) => c.id == flashcardId);
+    final matches = allCards.where((c) => c.id == flashcardId);
+    if (matches.isEmpty) return;
+    final card = matches.first;
 
     // SM-2 Spaced Repetition Algorithm
     int repetitions = card.repetitions;
@@ -328,10 +344,12 @@ class StudyService implements StudyServiceContract {
       final docChunks = await _docRepo.getChunksForDocument(docs.first.id);
       if (docChunks.length > 1) {
         final c1 = docChunks[1];
+        final cleanDocTitle = ArabicTextNormalizer.fix(docs.first.title);
+        final cleanSnippet = ArabicTextNormalizer.fix(c1.content).takeSnippet(80);
         questions.add(DailyStudyQuestionEntity(
           id: _uuid.v4(),
           sessionId: sessionId,
-          questionText: 'هل العبارة الآتية من مستند "${docs.first.title}" صحيحة؟\n"${c1.content.takeSnippet(80)}"',
+          questionText: 'هل العبارة الآتية من مستند "$cleanDocTitle" صحيحة؟\n"$cleanSnippet"',
           questionType: QuestionType.trueFalse,
           correctAnswer: 'صحيح',
           explanation: 'مذكورة في الصفحة ${c1.pageStart}.',
@@ -382,13 +400,23 @@ class StudyService implements StudyServiceContract {
   }) async {
     final today = DateTime.now().toIso8601String().substring(0, 10);
     final session = await _studyRepo.getDailySession(today);
-    if (session == null) return;
+    if (session == null || session.status == 'completed') return;
 
-    final q = session.questions.firstWhere((item) => item.id == questionId);
+    final qMatches = session.questions.where((item) => item.id == questionId);
+    if (qMatches.isEmpty) return;
+    final q = qMatches.first;
+
+    final answeredMap = _dailyAnsweredBySession.putIfAbsent(session.id, () => {});
+    if (answeredMap.containsKey(questionId)) return; // Prevent double scoring
+
     final bool isCorrect = q.correctAnswer.trim() == userAnswer.trim();
+    answeredMap[questionId] = isCorrect;
 
-    final newCorrect = session.correctAnswers + (isCorrect ? 1 : 0);
-    final isDone = session.questions.last.id == questionId;
+    final int newCorrect = min(
+      session.totalQuestions,
+      session.correctAnswers + (isCorrect ? 1 : 0),
+    );
+    final bool isDone = answeredMap.length >= session.questions.length;
 
     final updated = DailyStudySessionEntity(
       id: session.id,

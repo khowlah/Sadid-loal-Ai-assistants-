@@ -45,6 +45,10 @@ dependencies:
   uuid: ^4.4.0
   crypto: ^3.0.3
   syncfusion_flutter_pdf: ^35.1.43
+  llamadart: ^0.23.1
+  llamadart_llama_cpp_flutter: ^0.23.1
+  pdfrx: ^2.4.7
+  tesseract_ocr: ^0.6.0
 
 dev_dependencies:
   flutter_test:
@@ -71,6 +75,8 @@ flutter:
   # To add assets to your application, add an assets section, like this:
   assets:
     - assets/branding/
+    - assets/tessdata_config.json
+    - assets/tessdata/
 
 
   # An image asset can refer to one or more resolution-specific "variants", see

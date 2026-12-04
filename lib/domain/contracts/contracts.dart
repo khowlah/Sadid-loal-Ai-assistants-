@@ -16,6 +16,7 @@ abstract class VectorStoreContract {
   Future<List<Map<String, dynamic>>> searchSimilar(
     List<double> queryEmbedding, {
     String? queryText,
+    String? queryEmbeddingModelId,
     int topK = 3,
     double threshold = 0.20,
     List<String>? documentIds,
@@ -29,11 +30,56 @@ abstract class EmbeddingServiceContract {
   Future<List<List<double>>> embedBatch(List<String> texts);
 }
 
+enum ResponseMode {
+  general,
+  documentGrounded,
+  hybrid,
+  notFoundInDocument,
+}
+
+class LLMGenerationResult {
+  final String text;
+  final bool usedRealLlm;
+  final String runtimeLabel;
+  final String? modelId;
+  final String? errorReason;
+
+  const LLMGenerationResult({
+    required this.text,
+    required this.usedRealLlm,
+    required this.runtimeLabel,
+    this.modelId,
+    this.errorReason,
+  });
+}
+
 abstract class LLMServiceContract {
   Future<void> initialize();
   Future<String> generate({
     required String prompt,
     ExplanationStyle style = ExplanationStyle.simple,
+    List<Map<String, String>>? chatHistory,
+    String? question,
+    String? contextText,
+    ResponseMode responseMode = ResponseMode.general,
+    String? conversationSummary,
+    String? activeTopic,
+    String? followUpHint,
+    String? documentDigest,
+    String? modelId,
+  });
+  Future<LLMGenerationResult> generateWithMetadata({
+    required String prompt,
+    ExplanationStyle style = ExplanationStyle.simple,
+    List<Map<String, String>>? chatHistory,
+    String? question,
+    String? contextText,
+    ResponseMode responseMode = ResponseMode.general,
+    String? conversationSummary,
+    String? activeTopic,
+    String? followUpHint,
+    String? documentDigest,
+    String? modelId,
   });
   Future<bool> isReady();
 }
@@ -43,6 +89,8 @@ abstract class RAGServiceContract {
     required String conversationId,
     required String question,
     List<String>? documentIds,
+    bool includeAllLibraryDocs = false,
+    String? modelId,
     ExplanationStyle style = ExplanationStyle.simple,
   });
   Future<List<MessageSourceEntity>> retrieveSources(String question, {List<String>? documentIds});

@@ -1,10 +1,14 @@
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import '../../core/utils/arabic_text_normalizer.dart';
 import '../../ai/rag/document_processing_service.dart';
+import '../../core/utils/arabic_linguistics.dart';
+import '../../core/utils/arabic_text_normalizer.dart';
 import '../../data/repositories/document_repository.dart';
 import '../../domain/entities/document_entity.dart';
+import '../shared/localization/app_strings.dart';
+import '../shared/theme/sadeed_theme.dart';
+import '../shared/widgets/sadeed_ui_components.dart';
 
 class LibraryScreen extends StatefulWidget {
   const LibraryScreen({super.key});
@@ -32,12 +36,18 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
   Future<void> _loadDocuments() async {
     setState(() => _isLoading = true);
-    final docs = await _docRepo.getAllDocuments();
-    if (mounted) {
-      setState(() {
-        _documents = docs;
-        _isLoading = false;
-      });
+    try {
+      final docs = await _docRepo.getAllDocuments();
+      if (mounted) {
+        setState(() {
+          _documents = docs;
+          _isLoading = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
@@ -98,43 +108,68 @@ class _LibraryScreenState extends State<LibraryScreen> {
   }
 
   Future<void> _reprocessDocument(DocumentEntity doc) async {
+    if (_isImporting) return;
+    final cleanTitle = ArabicTextNormalizer.fix(doc.title);
+
     setState(() {
       _isImporting = true;
-      _processingStatusText = 'جارٍ إعادة معالجة ${doc.title}...';
+      _processingStatusText = 'جارٍ إعادة معالجة $cleanTitle...';
       _processingProgress = 0.2;
     });
 
-    await _processingService.reprocessDocument(
-      doc.id,
-      onProgress: (prog, stat) {
-        if (mounted) {
-          setState(() {
-            _processingProgress = prog;
-            _processingStatusText = stat;
-          });
-        }
-      },
-    );
-
-    await _loadDocuments();
-    if (mounted) {
-      setState(() => _isImporting = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تمت إعادة المعالجة بنجاح!')),
+    try {
+      await _processingService.reprocessDocument(
+        doc.id,
+        onProgress: (prog, stat) {
+          if (mounted) {
+            setState(() {
+              _processingProgress = prog;
+              _processingStatusText = stat;
+            });
+          }
+        },
       );
+
+      await _loadDocuments();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تمت إعادة المعالجة بنجاح!')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('تعذرت إعادة المعالجة: $e')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isImporting = false;
+          _processingStatusText = null;
+        });
+      }
     }
   }
 
   Future<void> _deleteDocument(DocumentEntity doc) async {
+    final cleanTitle = ArabicTextNormalizer.fix(doc.title);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('تأكيد الحذف'),
-        content: Text('هل أنت متأكد من رغبتك في حذف ملف "${doc.title}" وكافة المقاطع المرتبطة به؟'),
+        content: Text(
+          'هل أنت متأكد من رغبتك في حذف ملف "$cleanTitle" وكافة المقاطع المرتبطة به؟',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('إلغاء'),
+          ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            style: FilledButton.styleFrom(
+              backgroundColor: SadeedColors.errorCrimson,
+            ),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('حذف نهائي'),
           ),
@@ -155,84 +190,141 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = SadeedStrings.of(context);
+    final normQuery = ArabicLinguistics.normalize(ArabicTextNormalizer.fix(_searchQuery));
     final filtered = _documents.where((d) {
-      return d.title.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-          d.originalFileName.toLowerCase().contains(_searchQuery.toLowerCase());
+      if (normQuery.isEmpty) return true;
+      final normTitle = ArabicLinguistics.normalize(ArabicTextNormalizer.fix(d.title));
+      final normFile = ArabicLinguistics.normalize(ArabicTextNormalizer.fix(d.originalFileName));
+      return normTitle.contains(normQuery) || normFile.contains(normQuery);
     }).toList();
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('مكتبتي الدراسية'),
+        title: Text(s.t('مكتبتي الدراسية', 'Study Library')),
         actions: [
+          if (_documents.isNotEmpty)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 4),
+              child: Center(
+                child: SadeedStatusPill(
+                  label: s.t('${_documents.length} مستند', '${_documents.length} files'),
+                ),
+              ),
+            ),
           IconButton(
-            tooltip: 'تحديث',
-            icon: const Icon(Icons.refresh),
+            tooltip: s.refresh,
+            icon: const Icon(Icons.refresh_rounded, size: 21),
             onPressed: _loadDocuments,
           ),
+          const SizedBox(width: 4),
         ],
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1, color: SadeedColors.hairlineBorder),
+        ),
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _isImporting ? null : _pickAndImportPdf,
-        icon: const Icon(Icons.add),
-        label: const Text('إضافة ملف PDF'),
+        icon: const Icon(Icons.upload_file_rounded, size: 20),
+        label: Text(s.t('إضافة ملف PDF', 'Add PDF')),
       ),
       body: Column(
         children: [
-          // Import Progress Banner
           if (_isImporting)
             Container(
-              padding: const EdgeInsets.all(12),
-              color: Colors.deepPurple.shade50,
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+              decoration: const BoxDecoration(
+                color: SadeedColors.softSage,
+                border: Border(
+                  bottom: BorderSide(color: SadeedColors.sageBorder),
+                ),
+              ),
               child: Column(
                 children: [
                   Row(
                     children: [
                       const SizedBox(
-                        width: 18,
-                        height: 18,
+                        width: 16,
+                        height: 16,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           _processingStatusText ?? 'جارٍ المعالجة...',
-                          style: TextStyle(fontSize: 13, color: Colors.deepPurple.shade900),
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: SadeedColors.deepForestGreen,
+                          ),
                         ),
                       ),
-                      Text('${(_processingProgress * 100).toInt()}%'),
+                      Text(
+                        '${(_processingProgress * 100).toInt()}%',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: SadeedColors.deepForestGreen,
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 8),
-                  LinearProgressIndicator(value: _processingProgress),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: LinearProgressIndicator(
+                      value: _processingProgress,
+                      minHeight: 5,
+                    ),
+                  ),
                 ],
               ),
             ),
 
-          // Search Bar
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
             child: TextField(
               decoration: InputDecoration(
-                hintText: 'البحث في مستنداتي...',
-                prefixIcon: const Icon(Icons.search),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                hintText: s.t('ابحث في مستنداتك الدراسية...', 'Search your study documents...'),
+                prefixIcon: const Icon(
+                  Icons.search_rounded,
+                  size: 20,
+                  color: SadeedColors.charcoalTertiary,
+                ),
                 isDense: true,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(SadeedRadii.pill),
+                  borderSide: const BorderSide(color: SadeedColors.hairlineBorder),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(SadeedRadii.pill),
+                  borderSide: const BorderSide(color: SadeedColors.hairlineBorder),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(SadeedRadii.pill),
+                  borderSide: const BorderSide(
+                    color: SadeedColors.deepForestGreen,
+                    width: 1.4,
+                  ),
+                ),
               ),
               onChanged: (val) => setState(() => _searchQuery = val),
             ),
           ),
 
-          // Documents List
           Expanded(
             child: _isLoading
-                ? const Center(child: CircularProgressIndicator())
+                ? SadeedLoadingState(
+                    message: s.t('جارٍ تحميل المكتبة...', 'Loading library...'),
+                  )
                 : filtered.isEmpty
-                    ? _buildEmptyState()
+                    ? _buildEmptyState(s)
                     : ListView.separated(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        padding: const EdgeInsets.fromLTRB(16, 6, 16, 96),
                         itemCount: filtered.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 10),
-                        itemBuilder: (ctx, idx) => _buildDocumentCard(filtered[idx]),
+                        separatorBuilder: (_, _) => const SizedBox(height: 10),
+                        itemBuilder: (ctx, idx) => _buildDocumentCard(filtered[idx], s),
                       ),
           ),
         ],
@@ -240,119 +332,133 @@ class _LibraryScreenState extends State<LibraryScreen> {
     );
   }
 
-  Widget _buildDocumentCard(DocumentEntity doc) {
+  Widget _buildDocumentCard(DocumentEntity doc, SadeedStrings s) {
     final sizeKb = (doc.fileSize / 1024).toStringAsFixed(1);
+    final statusColor = _getStatusColor(doc.processingStatus);
 
-    return Card(
-      elevation: 1,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                CircleAvatar(
-                  backgroundColor: _getStatusColor(doc.processingStatus).withValues(alpha: 0.15),
-                  child: Icon(Icons.picture_as_pdf, color: _getStatusColor(doc.processingStatus)),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        ArabicTextNormalizer.fix(doc.title),
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${doc.pageCount} صفحة • $sizeKb KB • لغة: ${doc.language == "ar" ? "عربي" : "إنجليزي"}',
-                        style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-                      ),
-                    ],
-                  ),
-                ),
-                _buildStatusChip(doc.processingStatus),
-              ],
-            ),
-            if (doc.processingError != null && doc.processingError!.isNotEmpty) ...[
-              const SizedBox(height: 8),
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: SadeedColors.purePaper,
+        borderRadius: BorderRadius.circular(SadeedRadii.lg),
+        border: Border.all(color: SadeedColors.hairlineBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                width: 42,
+                height: 42,
                 decoration: BoxDecoration(
-                  color: Colors.red.shade50,
-                  borderRadius: BorderRadius.circular(8),
+                  color: SadeedColors.softSage,
+                  borderRadius: BorderRadius.circular(SadeedRadii.md),
+                  border: Border.all(color: SadeedColors.sageBorder),
                 ),
-                child: Row(
+                child: Icon(
+                  Icons.picture_as_pdf_rounded,
+                  color: statusColor,
+                  size: 21,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.info_outline, size: 16, color: Colors.red.shade800),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        doc.processingError!,
-                        style: TextStyle(fontSize: 11, color: Colors.red.shade900),
+                    Text(
+                      ArabicTextNormalizer.fix(doc.title),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14.5,
+                        color: SadeedColors.charcoal,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${doc.pageCount} ${s.t("صفحة", "pages")} • $sizeKb KB • ${doc.language == "ar" ? s.t("عربي", "Arabic") : s.t("إنجليزي", "English")}',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: SadeedColors.charcoalTertiary,
                       ),
                     ),
                   ],
                 ),
               ),
+              const SizedBox(width: 8),
+              _buildStatusPill(doc.processingStatus),
             ],
-            const Divider(height: 18),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                TextButton.icon(
-                  onPressed: () => _reprocessDocument(doc),
-                  icon: const Icon(Icons.refresh, size: 18),
-                  label: const Text('إعادة المعالجة'),
-                ),
-                const SizedBox(width: 8),
-                IconButton(
-                  tooltip: 'حذف المستند',
-                  icon: const Icon(Icons.delete_outline, color: Colors.red),
-                  onPressed: () => _deleteDocument(doc),
-                ),
-              ],
+          ),
+          if (doc.processingError != null && doc.processingError!.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            SadeedBanner.error(
+              message: ArabicTextNormalizer.fix(doc.processingError!),
             ),
           ],
-        ),
+          const SizedBox(height: 10),
+          const Divider(height: 1),
+          const SizedBox(height: 4),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              TextButton.icon(
+                onPressed: _isImporting ? null : () => _reprocessDocument(doc),
+                icon: const Icon(Icons.refresh_rounded, size: 17),
+                label: Text(s.t('إعادة المعالجة', 'Reprocess')),
+              ),
+              const SizedBox(width: 4),
+              IconButton(
+                tooltip: s.t('حذف المستند', 'Delete document'),
+                icon: const Icon(
+                  Icons.delete_outline_rounded,
+                  size: 20,
+                  color: SadeedColors.errorCrimson,
+                ),
+                onPressed: () => _deleteDocument(doc),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildStatusChip(ProcessingStatus status) {
-    final color = _getStatusColor(status);
+  Widget _buildStatusPill(ProcessingStatus status) {
     final text = _getStatusLabel(status);
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.bold),
-      ),
-    );
+    return switch (status) {
+      ProcessingStatus.completed => SadeedStatusPill.success(label: text),
+      ProcessingStatus.processing => SadeedStatusPill(
+          label: text,
+          backgroundColor: SadeedColors.infoTint,
+          foregroundColor: SadeedColors.infoTeal,
+        ),
+      ProcessingStatus.needsOcr => SadeedStatusPill.warning(label: text),
+      ProcessingStatus.failed => SadeedStatusPill.error(label: text),
+      ProcessingStatus.pending => SadeedStatusPill(
+          label: text,
+          backgroundColor: SadeedColors.recessedIvory,
+          foregroundColor: SadeedColors.charcoalSecondary,
+          borderColor: SadeedColors.hairlineBorder,
+        ),
+    };
   }
 
   Color _getStatusColor(ProcessingStatus status) {
     switch (status) {
       case ProcessingStatus.completed:
-        return Colors.green.shade700;
+        return SadeedColors.deepForestGreen;
       case ProcessingStatus.processing:
-        return Colors.blue.shade700;
+        return SadeedColors.infoTeal;
       case ProcessingStatus.needsOcr:
-        return Colors.orange.shade800;
+        return SadeedColors.warningAmber;
       case ProcessingStatus.failed:
-        return Colors.red.shade700;
+        return SadeedColors.errorCrimson;
       case ProcessingStatus.pending:
-        return Colors.grey.shade700;
+        return SadeedColors.charcoalTertiary;
     }
   }
 
@@ -371,25 +477,26 @@ class _LibraryScreenState extends State<LibraryScreen> {
     }
   }
 
-  Widget _buildEmptyState() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.folder_open, size: 64, color: Colors.grey.shade400),
-          const SizedBox(height: 12),
-          const Text(
-            'مكتبتك فارغة حالياً',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'اضغط على زر "إضافة ملف PDF" بالأسفل لبدء استيراده ومعالجته محلياً.',
-            style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ),
+  Widget _buildEmptyState(SadeedStrings s) {
+    final hasSearch = _searchQuery.trim().isNotEmpty;
+    return SadeedEmptyState(
+      icon: hasSearch ? Icons.search_off_rounded : Icons.folder_open_rounded,
+      title: hasSearch
+          ? s.t('لا توجد نتائج مطابقة', 'No matching documents')
+          : s.t('مكتبتك فارغة حالياً', 'Your library is empty'),
+      subtitle: hasSearch
+          ? s.t('جرب البحث بكلمة مفتاحية مختلفة.', 'Try searching with a different keyword.')
+          : s.t(
+              'أضف كتبك ومذكراتك بصيغة PDF لتتم معالجتها وفهرستها محلياً على جهازك.',
+              'Add your PDF books and notes to process and index them locally on your device.',
+            ),
+      action: hasSearch
+          ? null
+          : FilledButton.icon(
+              onPressed: _isImporting ? null : _pickAndImportPdf,
+              icon: const Icon(Icons.upload_file_rounded, size: 18),
+              label: Text(s.t('إضافة أول ملف PDF', 'Add your first PDF')),
+            ),
     );
   }
 }

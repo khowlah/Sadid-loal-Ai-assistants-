@@ -5,6 +5,10 @@ class ConversationEntity {
   final DateTime updatedAt;
   final bool isArchived;
   final List<String> documentIds;
+  final String? rollingSummary;
+  final String? activeTopic;
+  final String? keyEntities;
+  final String lastMode;
 
   ConversationEntity({
     required this.id,
@@ -13,7 +17,35 @@ class ConversationEntity {
     required this.updatedAt,
     this.isArchived = false,
     this.documentIds = const [],
+    this.rollingSummary,
+    this.activeTopic,
+    this.keyEntities,
+    this.lastMode = 'general',
   });
+
+  ConversationEntity copyWith({
+    String? title,
+    DateTime? updatedAt,
+    bool? isArchived,
+    List<String>? documentIds,
+    String? rollingSummary,
+    String? activeTopic,
+    String? keyEntities,
+    String? lastMode,
+  }) {
+    return ConversationEntity(
+      id: id,
+      title: title ?? this.title,
+      createdAt: createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      isArchived: isArchived ?? this.isArchived,
+      documentIds: documentIds ?? this.documentIds,
+      rollingSummary: rollingSummary ?? this.rollingSummary,
+      activeTopic: activeTopic ?? this.activeTopic,
+      keyEntities: keyEntities ?? this.keyEntities,
+      lastMode: lastMode ?? this.lastMode,
+    );
+  }
 
   Map<String, dynamic> toMap() {
     return {
@@ -22,6 +54,10 @@ class ConversationEntity {
       'created_at': createdAt.toUtc().toIso8601String(),
       'updated_at': updatedAt.toUtc().toIso8601String(),
       'is_archived': isArchived ? 1 : 0,
+      'rolling_summary': rollingSummary,
+      'active_topic': activeTopic,
+      'key_entities': keyEntities,
+      'last_mode': lastMode,
     };
   }
 
@@ -33,6 +69,10 @@ class ConversationEntity {
       updatedAt: DateTime.parse(map['updated_at'] as String),
       isArchived: (map['is_archived'] as int? ?? 0) == 1,
       documentIds: documentIds,
+      rollingSummary: map['rolling_summary'] as String?,
+      activeTopic: map['active_topic'] as String?,
+      keyEntities: map['key_entities'] as String?,
+      lastMode: map['last_mode'] as String? ?? 'general',
     );
   }
 }
@@ -42,9 +82,12 @@ class MessageEntity {
   final String conversationId;
   final String role; // 'user' | 'assistant' | 'system'
   final String content;
-  final String status; // 'sent' | 'processing' | 'completed' | 'error'
+  final String status; // 'sent' | 'processing' | 'completed_llm' | 'fallback_offline' | 'error'
   final DateTime createdAt;
   final String? errorMessage;
+  final String? modelId;
+  final String? modelName;
+  final String? responseMode;
   final List<MessageSourceEntity> sources;
 
   MessageEntity({
@@ -55,6 +98,9 @@ class MessageEntity {
     this.status = 'completed',
     required this.createdAt,
     this.errorMessage,
+    this.modelId,
+    this.modelName,
+    this.responseMode,
     this.sources = const [],
   });
 
@@ -67,6 +113,9 @@ class MessageEntity {
       'status': status,
       'created_at': createdAt.toUtc().toIso8601String(),
       'error_message': errorMessage,
+      'model_id': modelId,
+      'model_name': modelName,
+      'response_mode': responseMode,
     };
   }
 
@@ -79,6 +128,9 @@ class MessageEntity {
       status: map['status'] as String? ?? 'completed',
       createdAt: DateTime.parse(map['created_at'] as String),
       errorMessage: map['error_message'] as String?,
+      modelId: map['model_id'] as String?,
+      modelName: map['model_name'] as String?,
+      responseMode: map['response_mode'] as String?,
       sources: sources,
     );
   }

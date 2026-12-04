@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'package:syncfusion_flutter_pdf/pdf.dart';
 import '../../core/utils/arabic_text_normalizer.dart';
 
@@ -29,15 +30,44 @@ class PdfExtractionResult {
   });
 }
 
+class PdfLimitException implements Exception {
+  final String message;
+  PdfLimitException(this.message);
+  @override
+  String toString() => message;
+}
+
 class PdfPageExtractor {
+  static const int maxFileSizeBytes = 50 * 1024 * 1024; // 50 MB
+  static const int maxPageCount = 500;
+
   Future<PdfExtractionResult> extract(File pdfFile) async {
-    final bytes = await pdfFile.readAsBytes();
+    final fileSize = await pdfFile.length();
+    if (fileSize > maxFileSizeBytes) {
+      throw PdfLimitException(
+        'حجم ملف PDF كبير جداً (${(fileSize / (1024 * 1024)).toStringAsFixed(1)} MB). الحد الأقصى 50 ميجابايت.',
+      );
+    }
+
+    final filePath = pdfFile.path;
+    return Isolate.run(() => _extractInIsolate(filePath));
+  }
+
+  static Future<PdfExtractionResult> _extractInIsolate(String filePath) async {
+    final extractorInstance = PdfPageExtractor();
+    final bytes = await File(filePath).readAsBytes();
 
     // 1. Primary engine: Syncfusion Flutter PDF (full spec: fonts, ToUnicode, FlateDecode)
+    PdfDocument? document;
     try {
-      final PdfDocument document = PdfDocument(inputBytes: bytes);
+      document = PdfDocument(inputBytes: bytes);
       final PdfTextExtractor extractor = PdfTextExtractor(document);
       final int count = document.pages.count;
+      if (count > maxPageCount) {
+        throw PdfLimitException(
+          'عدد صفحات الملف ($count) يتجاوز الحد الأقصى المسموح به ($maxPageCount صفحة).',
+        );
+      }
       final List<ExtractedPage> pages = [];
       int totalTextLength = 0;
 
@@ -49,7 +79,7 @@ class PdfPageExtractor {
             endPageIndex: i,
           );
           if (lines.isNotEmpty) {
-            pageText = _assembleLinesInReadingOrder(lines);
+            pageText = extractorInstance._assembleLinesInReadingOrder(lines);
           } else {
             pageText = extractor.extractText(startPageIndex: i, endPageIndex: i);
           }
@@ -70,8 +100,6 @@ class PdfPageExtractor {
         ));
       }
 
-      document.dispose();
-
       if (pages.isNotEmpty) {
         final bool hasArabic = RegExp(r'[\u0600-\u06FF]').hasMatch(pages.map((p) => p.text).join(' '));
         final bool needsOcr = totalTextLength < 10;
@@ -83,12 +111,16 @@ class PdfPageExtractor {
           language: hasArabic ? 'ar' : 'en',
         );
       }
+    } on PdfLimitException {
+      rethrow;
     } catch (_) {
       // If Syncfusion fails on corrupted/unusual headers, fall back to manual extraction
+    } finally {
+      document?.dispose();
     }
 
     // 2. Fallback engine: Manual byte stream extraction
-    return _fallbackExtract(bytes);
+    return extractorInstance._fallbackExtract(bytes);
   }
 
   /// Groups extracted PDF TextLines into visual rows (top-to-bottom) and orders

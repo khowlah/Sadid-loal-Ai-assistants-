@@ -108,6 +108,29 @@ class ConversationRepository {
     );
   }
 
+  Future<void> updateConversationContextState(
+    String conversationId, {
+    String? rollingSummary,
+    String? activeTopic,
+    String? keyEntities,
+    String? lastMode,
+  }) async {
+    final db = await _dbHelper.database;
+    final updates = <String, dynamic>{};
+    if (rollingSummary != null) updates['rolling_summary'] = rollingSummary;
+    if (activeTopic != null) updates['active_topic'] = activeTopic;
+    if (keyEntities != null) updates['key_entities'] = keyEntities;
+    if (lastMode != null) updates['last_mode'] = lastMode;
+    if (updates.isEmpty) return;
+
+    await db.update(
+      'conversations',
+      updates,
+      where: 'id = ?',
+      whereArgs: [conversationId],
+    );
+  }
+
   Future<void> linkDocumentToConversation(String conversationId, String documentId) async {
     final db = await _dbHelper.database;
     await db.insert(

@@ -1,117 +1,205 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 480" width="100%" height="100%">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="100%" height="100%">
   <defs>
-    <linearGradient id="bgBox" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0F0C20"/>
-      <stop offset="100%" stop-color="#1A153B"/>
+    <linearGradient id="archBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FAF6EE"/>
+      <stop offset="100%" stop-color="#F3EDE0"/>
     </linearGradient>
-    <linearGradient id="flutterCard" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#1E1B4B"/>
-      <stop offset="100%" stop-color="#2E1065"/>
+    <linearGradient id="headerBar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0E2B23"/>
+      <stop offset="100%" stop-color="#143B31"/>
     </linearGradient>
-    <linearGradient id="fastapiCard" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#064E3B"/>
-      <stop offset="100%" stop-color="#022C22"/>
-    </linearGradient>
-    <linearGradient id="aiCard" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#3B0764"/>
-      <stop offset="100%" stop-color="#581C87"/>
-    </linearGradient>
-    <filter id="shadowBox">
-      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#000000" flood-opacity="0.4"/>
+    <marker id="arrowGreen" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#143B31"/>
+    </marker>
+    <marker id="arrowGold" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#946C2B"/>
+    </marker>
+    <filter id="softShadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#143B31" flood-opacity="0.08"/>
     </filter>
   </defs>
 
   <!-- Canvas -->
-  <rect width="1000" height="480" rx="20" fill="url(#bgBox)" stroke="#312E81" stroke-width="2"/>
+  <rect width="1200" height="760" rx="20" fill="url(#archBg)" stroke="#E4DDD0" stroke-width="2"/>
 
-  <!-- Diagram Title -->
-  <text x="500" y="45" font-family="'Segoe UI', sans-serif" font-weight="bold" font-size="22" fill="#F8FAFC" text-anchor="middle" letter-spacing="1">
-    End-to-End System Architecture (مخطط المعمارية الهندسية)
+  <!-- Top Banner Header -->
+  <rect x="24" y="20" width="1152" height="58" rx="14" fill="url(#headerBar)"/>
+  <text x="600" y="47" font-family="'Segoe UI', 'Cairo', sans-serif" font-weight="800" font-size="20" fill="#FAF6EE" text-anchor="middle">
+    Sadeed (سديد) — 100% On-Device Smart Brain &amp; System Architecture
+  </text>
+  <text x="600" y="67" font-family="'Segoe UI', sans-serif" font-weight="500" font-size="12.5" fill="#E2CCA4" text-anchor="middle">
+    Flutter Presentation • Dual-Path Hybrid RAG (Isolate) • llama.cpp (llamadart) • Offline OCR • SQLite (23 Tables)
   </text>
 
-  <!-- COLUMN 1: Flutter Client -->
-  <g transform="translate(40, 80)" filter="url(#shadowBox)">
-    <rect width="250" height="350" rx="16" fill="url(#flutterCard)" stroke="#818CF8" stroke-width="2"/>
-    <rect x="20" y="20" width="210" height="36" rx="8" fill="#4338CA"/>
-    <text x="125" y="44" font-family="'Segoe UI', sans-serif" font-weight="bold" font-size="15" fill="#FFF" text-anchor="middle">📱 Flutter Client (Desktop)</text>
+  <!-- LAYER 1: FLUTTER PRESENTATION LAYER -->
+  <g transform="translate(24, 96)" filter="url(#softShadow)">
+    <rect x="0" y="0" width="1152" height="104" rx="14" fill="#FFFFFDF8" stroke="#CDE0D4" stroke-width="1.8"/>
+    <rect x="0" y="0" width="1152" height="30" rx="14" fill="#E7EFE9"/>
+    <text x="20" y="20" font-family="'Segoe UI', sans-serif" font-weight="800" font-size="13" fill="#143B31">
+      1. PRESENTATION LAYER — Flutter Material 3 (RTL Arabic / LTR English) • SadeedTheme
+    </text>
 
-    <!-- Sub-elements -->
-    <rect x="20" y="80" width="210" height="50" rx="8" fill="#1E1B4B" stroke="#6366F1"/>
-    <text x="35" y="105" font-family="'Segoe UI', sans-serif" font-weight="600" font-size="13" fill="#A5B4FC">📁 File Picker Service</text>
-    <text x="35" y="122" font-family="'Segoe UI', sans-serif" font-size="11" fill="#94A3B8">PDF selection &amp; validation</text>
+    <g transform="translate(20, 42)">
+      <rect x="0" y="0" width="174" height="48" rx="10" fill="#FAF6EE" stroke="#E4DDD0" stroke-width="1.2"/>
+      <text x="87" y="20" font-family="'Segoe UI', sans-serif" font-weight="700" font-size="12.5" fill="#143B31" text-anchor="middle">HomeScreen</text>
+      <text x="87" y="37" font-family="'Segoe UI', sans-serif" font-size="11" fill="#525D58" text-anchor="middle">Daily Dose &amp; Overview</text>
 
-    <rect x="20" y="145" width="210" height="50" rx="8" fill="#1E1B4B" stroke="#6366F1"/>
-    <text x="35" y="170" font-family="'Segoe UI', sans-serif" font-weight="600" font-size="13" fill="#A5B4FC">⚡ Process Lifecycle Manager</text>
-    <text x="35" y="187" font-family="'Segoe UI', sans-serif" font-size="11" fill="#94A3B8">Auto-starts &amp; polls FastAPI</text>
+      <rect x="188" y="0" width="174" height="48" rx="10" fill="#FAF6EE" stroke="#E4DDD0" stroke-width="1.2"/>
+      <text x="275" y="20" font-family="'Segoe UI', sans-serif" font-weight="700" font-size="12.5" fill="#143B31" text-anchor="middle">LibraryScreen</text>
+      <text x="275" y="37" font-family="'Segoe UI', sans-serif" font-size="11" fill="#525D58" text-anchor="middle">PDF Import &amp; Search</text>
 
-    <rect x="20" y="210" width="210" height="50" rx="8" fill="#1E1B4B" stroke="#6366F1"/>
-    <text x="35" y="235" font-family="'Segoe UI', sans-serif" font-weight="600" font-size="13" fill="#A5B4FC">💬 Chat &amp; Telemetry UI</text>
-    <text x="35" y="252" font-family="'Segoe UI', sans-serif" font-size="11" fill="#94A3B8">Material 3, similarity scores</text>
+      <rect x="376" y="0" width="212" height="48" rx="10" fill="#E7EFE9" stroke="#143B31" stroke-width="1.5"/>
+      <text x="482" y="20" font-family="'Segoe UI', sans-serif" font-weight="700" font-size="12.5" fill="#143B31" text-anchor="middle">AssistantScreen</text>
+      <text x="482" y="37" font-family="'Segoe UI', sans-serif" font-size="11" fill="#1E4F42" text-anchor="middle">Streaming Chat • 6 Styles • Citations</text>
 
-    <rect x="20" y="275" width="210" height="50" rx="8" fill="#1E1B4B" stroke="#6366F1"/>
-    <text x="35" y="300" font-family="'Segoe UI', sans-serif" font-weight="600" font-size="13" fill="#A5B4FC">🌐 HTTP Client</text>
-    <text x="35" y="317" font-family="'Segoe UI', sans-serif" font-size="11" fill="#94A3B8">Multipart upload &amp; JSON /ask</text>
+      <rect x="602" y="0" width="184" height="48" rx="10" fill="#FAF6EE" stroke="#E4DDD0" stroke-width="1.2"/>
+      <text x="694" y="20" font-family="'Segoe UI', sans-serif" font-weight="700" font-size="12.5" fill="#143B31" text-anchor="middle">SmartStudyScreen</text>
+      <text x="694" y="37" font-family="'Segoe UI', sans-serif" font-size="11" fill="#525D58" text-anchor="middle">Quizzes • SM-2 Flashcards</text>
+
+      <rect x="800" y="0" width="154" height="48" rx="10" fill="#FAF6EE" stroke="#E4DDD0" stroke-width="1.2"/>
+      <text x="877" y="20" font-family="'Segoe UI', sans-serif" font-weight="700" font-size="12.5" fill="#143B31" text-anchor="middle">Achievements</text>
+      <text x="877" y="37" font-family="'Segoe UI', sans-serif" font-size="11" fill="#525D58" text-anchor="middle">6 Seeded Stickers</text>
+
+      <rect x="968" y="0" width="144" height="48" rx="10" fill="#F6EEDF" stroke="#C4974C" stroke-width="1.2"/>
+      <text x="1040" y="20" font-family="'Segoe UI', sans-serif" font-weight="700" font-size="12" fill="#946C2B" text-anchor="middle">ModelManagerSheet</text>
+      <text x="1040" y="37" font-family="'Segoe UI', sans-serif" font-size="10.5" fill="#525D58" text-anchor="middle">GGUF + MarkdownView</text>
+    </g>
   </g>
 
-  <!-- Connectors 1 to 2 -->
-  <g stroke="#38BDF8" stroke-width="2.5" fill="none">
-    <path d="M 290 190 L 370 190" marker-end="url(#arrow)"/>
-    <path d="M 370 270 L 290 270" stroke-dasharray="5 5"/>
+  <!-- Vertical Connectors Layer 1 -> Layer 2 -->
+  <line x1="298" y1="200" x2="298" y2="228" stroke="#143B31" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <line x1="600" y1="200" x2="600" y2="228" stroke="#143B31" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <line x1="990" y1="200" x2="990" y2="228" stroke="#946C2B" stroke-width="2" marker-end="url(#arrowGold)"/>
+
+  <!-- LAYER 2: SMART BRAIN (ON-DEVICE AI PIPELINE) -->
+  <g transform="translate(24, 232)" filter="url(#softShadow)">
+    <rect x="0" y="0" width="1152" height="332" rx="16" fill="#FFFFFDF8" stroke="#143B31" stroke-width="2"/>
+    <rect x="0" y="0" width="1152" height="32" rx="16" fill="#143B31"/>
+    <text x="20" y="21" font-family="'Segoe UI', sans-serif" font-weight="800" font-size="13.5" fill="#FAF6EE">
+      2. SMART BRAIN ENGINE — 100% On-Device Pipeline (lib/ai/ &amp; lib/core/utils/)
+    </text>
+
+    <!-- Column A: Document Ingestion & OCR -->
+    <g transform="translate(18, 48)">
+      <rect x="0" y="0" width="352" height="266" rx="12" fill="#FAF6EE" stroke="#CDE0D4" stroke-width="1.5"/>
+      <rect x="0" y="0" width="352" height="28" rx="12" fill="#E7EFE9"/>
+      <text x="176" y="19" font-family="'Segoe UI', sans-serif" font-weight="800" font-size="12.5" fill="#143B31" text-anchor="middle">
+        A. Document Ingestion, Repair &amp; OCR
+      </text>
+
+      <rect x="14" y="40" width="324" height="44" rx="8" fill="#FFFFFDF8" stroke="#E4DDD0"/>
+      <text x="24" y="58" font-family="'Segoe UI', sans-serif" font-weight="700" font-size="12" fill="#1E2623">PdfPageExtractor (Isolate.run)</text>
+      <text x="24" y="75" font-family="'Segoe UI', sans-serif" font-size="10.8" fill="#525D58">Syncfusion PDF + RTL Line Assembly + Flate Fallback</text>
+
+      <rect x="14" y="94" width="324" height="44" rx="8" fill="#FFFFFDF8" stroke="#E4DDD0"/>
+      <text x="24" y="112" font-family="'Segoe UI', sans-serif" font-weight="700" font-size="12" fill="#1E2623">TesseractPdfOcrService (Offline)</text>
+      <text x="24" y="129" font-family="'Segoe UI', sans-serif" font-size="10.8" fill="#525D58">pdfrx (PDFium 2x raster) + tesseract_ocr (ara + eng)</text>
+
+      <rect x="14" y="148" width="324" height="48" rx="8" fill="#FFFFFDF8" stroke="#E4DDD0"/>
+      <text x="24" y="166" font-family="'Segoe UI', sans-serif" font-weight="700" font-size="12" fill="#1E2623">ArabicTextNormalizer &amp; TextChunker</text>
+      <text x="24" y="183" font-family="'Segoe UI', sans-serif" font-size="10.8" fill="#525D58">Presentation-Forms Fix + Heading-Aware 500/100 Chunks</text>
+
+      <rect x="14" y="206" width="324" height="46" rx="8" fill="#F6EEDF" stroke="#E2CCA4"/>
+      <text x="24" y="224" font-family="'Segoe UI', sans-serif" font-weight="700" font-size="12" fill="#946C2B">LocalEmbeddingService (384-d)</text>
+      <text x="24" y="241" font-family="'Segoe UI', sans-serif" font-size="10.8" fill="#525D58">Primary: Multilingual-E5-Small Q8 | Fallback: Hash+Stem</text>
+    </g>
+
+    <!-- Arrow A -> B -->
+    <line x1="370" y1="180" x2="394" y2="180" stroke="#143B31" stroke-width="2" marker-end="url(#arrowGreen)"/>
+
+    <!-- Column B: Query Orchestration & Hybrid Retrieval -->
+    <g transform="translate(398, 48)">
+      <rect x="0" y="0" width="356" height="266" rx="12" fill="#FAF6EE" stroke="#CDE0D4" stroke-width="1.5"/>
+      <rect x="0" y="0" width="356" height="28" rx="12" fill="#E7EFE9"/>
+      <text x="178" y="19" font-family="'Segoe UI', sans-serif" font-weight="800" font-size="12.5" fill="#143B31" text-anchor="middle">
+        B. Intent Routing, Memory &amp; Hybrid Search
+      </text>
+
+      <rect x="14" y="40" width="328" height="48" rx="8" fill="#FFFFFDF8" stroke="#E4DDD0"/>
+      <text x="24" y="58" font-family="'Segoe UI', sans-serif" font-weight="700" font-size="12" fill="#1E2623">QueryOrchestrator &amp; Intent Classifier</text>
+      <text x="24" y="75" font-family="'Segoe UI', sans-serif" font-size="10.8" fill="#525D58">14 Intents (Rule + E5) • Sub-Queries • 4 ResponseModes</text>
+
+      <rect x="14" y="98" width="328" height="52" rx="8" fill="#FFFFFDF8" stroke="#E4DDD0"/>
+      <text x="24" y="116" font-family="'Segoe UI', sans-serif" font-weight="700" font-size="12" fill="#1E2623">ConversationContextManager (3-Tier)</text>
+      <text x="24" y="133" font-family="'Segoe UI', sans-serif" font-size="10.8" fill="#525D58">6-Turn Window • Rolling Summary • Entities &amp; Old Recall</text>
+
+      <rect x="14" y="160" width="328" height="92" rx="8" fill="#E7EFE9" stroke="#143B31" stroke-width="1.3"/>
+      <text x="24" y="180" font-family="'Segoe UI', sans-serif" font-weight="800" font-size="12" fill="#143B31">LocalVectorStore.searchSimilar (Isolate)</text>
+      <text x="24" y="198" font-family="'Segoe UI', sans-serif" font-size="10.8" fill="#1E2623">• Sparse: BM25Okapi (k1=1.5, b=0.75) + Arabic Stem/Syn</text>
+      <text x="24" y="215" font-family="'Segoe UI', sans-serif" font-size="10.8" fill="#1E2623">• Dense: 384-d Cosine Similarity (Model-Space Guarded)</text>
+      <text x="24" y="232" font-family="'Segoe UI', sans-serif" font-size="10.8" fill="#143B31">• Fusion: 0.45 Vector + 0.55 Lexical + Neighbor (±1)</text>
+    </g>
+
+    <!-- Arrow B -> C -->
+    <line x1="754" y1="180" x2="778" y2="180" stroke="#143B31" stroke-width="2" marker-end="url(#arrowGreen)"/>
+
+    <!-- Column C: Local LLM Runtime & Guardrail -->
+    <g transform="translate(782, 48)">
+      <rect x="0" y="0" width="352" height="266" rx="12" fill="#FAF6EE" stroke="#E2CCA4" stroke-width="1.5"/>
+      <rect x="0" y="0" width="352" height="28" rx="12" fill="#F6EEDF"/>
+      <text x="176" y="19" font-family="'Segoe UI', sans-serif" font-weight="800" font-size="12.5" fill="#946C2B" text-anchor="middle">
+        C. On-Device LLM Runtime &amp; Guardrail
+      </text>
+
+      <rect x="14" y="40" width="324" height="44" rx="8" fill="#FFFFFDF8" stroke="#E4DDD0"/>
+      <text x="24" y="58" font-family="'Segoe UI', sans-serif" font-weight="700" font-size="12" fill="#1E2623">Bilingual Token Budget Allocator</text>
+      <text x="24" y="75" font-family="'Segoe UI', sans-serif" font-size="10.8" fill="#525D58">~1.8 chars/tok (AR) | 55% Context / 45% Memory</text>
+
+      <rect x="14" y="94" width="324" height="64" rx="8" fill="#143B31"/>
+      <text x="24" y="114" font-family="'Segoe UI', sans-serif" font-weight="800" font-size="12.5" fill="#FAF6EE">LlamadartInferenceAdapter (llama.cpp)</text>
+      <text x="24" y="132" font-family="'Segoe UI', sans-serif" font-size="10.8" fill="#E2CCA4">GGUF Streaming • Qwen 2.5 (0.5B/1.5B/3B)</text>
+      <text x="24" y="148" font-family="'Segoe UI', sans-serif" font-size="10.8" fill="#CDE0D4">Llama 3.2 (1B) • Gemma 2 (2B) • Cancelable</text>
+
+      <rect x="14" y="168" width="324" height="42" rx="8" fill="#FFFFFDF8" stroke="#E4DDD0"/>
+      <text x="24" y="186" font-family="'Segoe UI', sans-serif" font-weight="700" font-size="12" fill="#1E2623">ResponseGuardrail</text>
+      <text x="24" y="202" font-family="'Segoe UI', sans-serif" font-size="10.8" fill="#525D58">Verifies [صفحة X] Citations &amp; Strips Repetition Loops</text>
+
+      <rect x="14" y="218" width="324" height="36" rx="8" fill="#F3EDE0" stroke="#E4DDD0"/>
+      <text x="24" y="240" font-family="'Segoe UI', sans-serif" font-weight="600" font-size="11" fill="#525D58">Zero-Crash Fallback: OfflineDialogueEngine</text>
+    </g>
   </g>
-  <text x="330" y="180" font-family="'Segoe UI', sans-serif" font-size="11" fill="#38BDF8" text-anchor="middle">HTTP POST</text>
-  <text x="330" y="290" font-family="'Segoe UI', sans-serif" font-size="11" fill="#94A3B8" text-anchor="middle">JSON Response</text>
 
-  <!-- COLUMN 2: FastAPI Gateway -->
-  <g transform="translate(370, 80)" filter="url(#shadowBox)">
-    <rect width="250" height="350" rx="16" fill="url(#fastapiCard)" stroke="#34D399" stroke-width="2"/>
-    <rect x="20" y="20" width="210" height="36" rx="8" fill="#047857"/>
-    <text x="125" y="44" font-family="'Segoe UI', sans-serif" font-weight="bold" font-size="15" fill="#FFF" text-anchor="middle">🚀 FastAPI Backend</text>
+  <!-- Connectors Layer 2 <-> Layer 3 -->
+  <line x1="250" y1="564" x2="250" y2="594" stroke="#143B31" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <line x1="600" y1="564" x2="600" y2="594" stroke="#946C2B" stroke-width="2" marker-end="url(#arrowGold)"/>
+  <line x1="950" y1="564" x2="950" y2="594" stroke="#525D58" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arrowGreen)"/>
 
-    <rect x="20" y="80" width="210" height="50" rx="8" fill="#064E3B" stroke="#10B981"/>
-    <text x="35" y="105" font-family="'Segoe UI', sans-serif" font-weight="600" font-size="13" fill="#A7F3D0">📥 POST /upload</text>
-    <text x="35" y="122" font-family="'Segoe UI', sans-serif" font-size="11" fill="#D1FAE5">pypdf &amp; recursive chunking</text>
+  <!-- LAYER 3: STORAGE, MODEL LIFECYCLE & OPTIONAL PYTHON LAB -->
+  <g transform="translate(24, 598)" filter="url(#softShadow)">
+    <!-- Box 1: SQLite & Domain Services -->
+    <rect x="0" y="0" width="440" height="140" rx="14" fill="#FFFFFDF8" stroke="#CDE0D4" stroke-width="1.6"/>
+    <rect x="0" y="0" width="440" height="28" rx="14" fill="#E7EFE9"/>
+    <text x="16" y="19" font-family="'Segoe UI', sans-serif" font-weight="800" font-size="12.5" fill="#143B31">
+      3A. LOCAL DATA &amp; STUDY ENGINE (SQLite — 23 Tables)
+    </text>
+    <text x="16" y="48" font-family="'Segoe UI', sans-serif" font-weight="700" font-size="11.5" fill="#1E2623">AppDatabase (sqflite / sqflite_common_ffi • sadid_app_v1.db)</text>
+    <text x="16" y="68" font-family="'Segoe UI', sans-serif" font-size="11" fill="#525D58">• Knowledge: documents, pages, chunks, 384-d chunk_embeddings</text>
+    <text x="16" y="86" font-family="'Segoe UI', sans-serif" font-size="11" fill="#525D58">• Scoped Chat: conversations, conversation_documents, messages</text>
+    <text x="16" y="104" font-family="'Segoe UI', sans-serif" font-size="11" fill="#525D58">• StudyService: Quizzes, Daily Dose &amp; SM-2 Spaced Repetition</text>
+    <text x="16" y="122" font-family="'Segoe UI', sans-serif" font-size="11" fill="#525D58">• AchievementService: 6 Stickers &amp; Event Tracking</text>
 
-    <rect x="20" y="145" width="210" height="50" rx="8" fill="#064E3B" stroke="#10B981"/>
-    <text x="35" y="170" font-family="'Segoe UI', sans-serif" font-weight="600" font-size="13" fill="#A7F3D0">🔍 POST /ask</text>
-    <text x="35" y="187" font-family="'Segoe UI', sans-serif" font-size="11" fill="#D1FAE5">Cosine similarity search</text>
+    <!-- Box 2: Model Manager -->
+    <rect x="458" y="0" width="346" height="140" rx="14" fill="#FFFFFDF8" stroke="#E2CCA4" stroke-width="1.6"/>
+    <rect x="458" y="0" width="346" height="28" rx="14" fill="#F6EEDF"/>
+    <text x="474" y="19" font-family="'Segoe UI', sans-serif" font-weight="800" font-size="12.5" fill="#946C2B">
+      3B. MODEL MANAGER &amp; PROFILER
+    </text>
+    <text x="474" y="48" font-family="'Segoe UI', sans-serif" font-weight="700" font-size="11.5" fill="#1E2623">ModelManagerService &amp; ModelCatalog</text>
+    <text x="474" y="68" font-family="'Segoe UI', sans-serif" font-size="11" fill="#525D58">• Hardware Profiler: RAM &amp; CPU Threads</text>
+    <text x="474" y="86" font-family="'Segoe UI', sans-serif" font-size="11" fill="#525D58">• Resumable HTTP Range + ETag + Redirects</text>
+    <text x="474" y="104" font-family="'Segoe UI', sans-serif" font-size="11" fill="#525D58">• GGUF Magic-Byte + SHA-256 Verification</text>
+    <text x="474" y="122" font-family="'Segoe UI', sans-serif" font-size="11" fill="#525D58">• Atomic .part Install + Pause/Resume/Cancel</text>
 
-    <rect x="20" y="210" width="210" height="50" rx="8" fill="#064E3B" stroke="#10B981"/>
-    <text x="35" y="235" font-family="'Segoe UI', sans-serif" font-weight="600" font-size="13" fill="#A7F3D0">🩺 GET /status</text>
-    <text x="35" y="252" font-family="'Segoe UI', sans-serif" font-size="11" fill="#D1FAE5">Health check &amp; readiness</text>
-
-    <rect x="20" y="275" width="210" height="50" rx="8" fill="#064E3B" stroke="#10B981"/>
-    <text x="35" y="300" font-family="'Segoe UI', sans-serif" font-weight="600" font-size="13" fill="#A7F3D0">🛡️ Guardrail Dispatcher</text>
-    <text x="35" y="317" font-family="'Segoe UI', sans-serif" font-size="11" fill="#D1FAE5">Threshold checks &amp; fallbacks</text>
-  </g>
-
-  <!-- Connectors 2 to 3 -->
-  <g stroke="#C084FC" stroke-width="2.5" fill="none">
-    <path d="M 620 190 L 700 190"/>
-    <path d="M 700 270 L 620 270" stroke-dasharray="5 5"/>
-  </g>
-  <text x="660" y="180" font-family="'Segoe UI', sans-serif" font-size="11" fill="#C084FC" text-anchor="middle">Context</text>
-  <text x="660" y="290" font-family="'Segoe UI', sans-serif" font-size="11" fill="#94A3B8" text-anchor="middle">Tokens/Scores</text>
-
-  <!-- COLUMN 3: AI Core Models -->
-  <g transform="translate(700, 80)" filter="url(#shadowBox)">
-    <rect width="260" height="350" rx="16" fill="url(#aiCard)" stroke="#C084FC" stroke-width="2"/>
-    <rect x="20" y="20" width="220" height="36" rx="8" fill="#6B21A8"/>
-    <text x="130" y="44" font-family="'Segoe UI', sans-serif" font-weight="bold" font-size="15" fill="#FFF" text-anchor="middle">🧠 Local AI Engine</text>
-
-    <rect x="20" y="80" width="220" height="50" rx="8" fill="#3B0764" stroke="#A855F7"/>
-    <text x="35" y="105" font-family="'Segoe UI', sans-serif" font-weight="600" font-size="13" fill="#E9D5FF">🧮 all-MiniLM-L6-v2</text>
-    <text x="35" y="122" font-family="'Segoe UI', sans-serif" font-size="11" fill="#D8B4FE">SentenceTransformer vectors</text>
-
-    <rect x="20" y="145" width="220" height="50" rx="8" fill="#3B0764" stroke="#A855F7"/>
-    <text x="35" y="170" font-family="'Segoe UI', sans-serif" font-weight="600" font-size="13" fill="#E9D5FF">🤖 Qwen2.5-0.5B-Instruct</text>
-    <text x="35" y="187" font-family="'Segoe UI', sans-serif" font-size="11" fill="#D8B4FE">Causal LM context answering</text>
-
-    <rect x="20" y="210" width="220" height="50" rx="8" fill="#3B0764" stroke="#A855F7"/>
-    <text x="35" y="235" font-family="'Segoe UI', sans-serif" font-weight="600" font-size="13" fill="#E9D5FF">⚖️ Cosine Similarity (0.30+)</text>
-    <text x="35" y="252" font-family="'Segoe UI', sans-serif" font-size="11" fill="#D8B4FE">Dense retrieval ranking</text>
-
-    <rect x="20" y="275" width="220" height="50" rx="8" fill="#3B0764" stroke="#A855F7"/>
-    <text x="35" y="300" font-family="'Segoe UI', sans-serif" font-weight="600" font-size="13" fill="#E9D5FF">✅ Semantic Validator (0.35+)</text>
-    <text x="35" y="317" font-family="'Segoe UI', sans-serif" font-size="11" fill="#D8B4FE">Relevance &amp; anti-hallucination</text>
+    <!-- Box 3: Separate Python Research Lab -->
+    <rect x="822" y="0" width="330" height="140" rx="14" fill="#F3EDE0" stroke="#7D8882" stroke-width="1.4" stroke-dasharray="6 4"/>
+    <rect x="822" y="0" width="330" height="28" rx="14" fill="#E4DDD0"/>
+    <text x="838" y="19" font-family="'Segoe UI', sans-serif" font-weight="800" font-size="12" fill="#1E2623">
+      OPTIONAL LAB ONLY (bac/rag-prototype/)
+    </text>
+    <text x="838" y="48" font-family="'Segoe UI', sans-serif" font-weight="700" font-size="11.5" fill="#1E2623">Python Prototype &amp; Evaluation Suite</text>
+    <text x="838" y="68" font-family="'Segoe UI', sans-serif" font-size="11" fill="#525D58">• FastAPI + Uvicorn (/upload, /ask, /generate)</text>
+    <text x="838" y="86" font-family="'Segoe UI', sans-serif" font-size="11" fill="#525D58">• PyTorch + Transformers (Qwen2.5-0.5B)</text>
+    <text x="838" y="104" font-family="'Segoe UI', sans-serif" font-size="11" fill="#525D58">• SentenceTransformers + scikit-learn + pypdf</text>
+    <text x="838" y="122" font-family="'Segoe UI', sans-serif" font-weight="600" font-size="10.5" fill="#946C2B">Not required by the Flutter on-device app</text>
   </g>
 </svg>

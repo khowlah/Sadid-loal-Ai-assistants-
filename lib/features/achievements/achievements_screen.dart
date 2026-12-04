@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import '../../data/repositories/achievement_repository.dart';
 import '../../domain/entities/achievement_entity.dart';
 import '../../domain/services/achievement_service.dart';
+import '../shared/localization/app_strings.dart';
+import '../shared/theme/sadeed_theme.dart';
+import '../shared/widgets/sadeed_ui_components.dart';
 
 class AchievementsScreen extends StatefulWidget {
   const AchievementsScreen({super.key});
@@ -25,76 +28,99 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
 
   Future<void> _loadStickers() async {
     setState(() => _isLoading = true);
-    await _achievementService.checkAndAwardAchievements();
-    final list = await _repo.getAllStickers();
-    if (mounted) {
-      setState(() {
-        _stickers = list;
-        _isLoading = false;
-      });
+    try {
+      await _achievementService.checkAndAwardAchievements();
+      final list = await _repo.getAllStickers();
+      if (mounted) {
+        setState(() {
+          _stickers = list;
+          _isLoading = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
   void _showStickerDetails(StickerEntity sticker) {
+    final s = SadeedStrings.of(context);
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Row(
           children: [
-            Icon(
-              sticker.isEarned ? Icons.stars : Icons.lock_outline,
-              color: sticker.isEarned ? Colors.amber.shade800 : Colors.grey,
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: sticker.isEarned
+                    ? SadeedColors.champagneGoldTint
+                    : SadeedColors.recessedIvory,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: sticker.isEarned
+                      ? SadeedColors.goldBorder
+                      : SadeedColors.hairlineBorder,
+                ),
+              ),
+              child: Icon(
+                sticker.isEarned
+                    ? Icons.military_tech_rounded
+                    : Icons.lock_outline_rounded,
+                size: 22,
+                color: sticker.isEarned
+                    ? SadeedColors.champagneGoldDark
+                    : SadeedColors.charcoalTertiary,
+              ),
             ),
-            const SizedBox(width: 8),
-            Text(sticker.name),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                sticker.name,
+                style: const TextStyle(fontSize: 16),
+              ),
+            ),
           ],
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(sticker.description, style: const TextStyle(fontSize: 14)),
-            const SizedBox(height: 12),
-            if (sticker.isEarned) ...[
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.green.shade50,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.check_circle, size: 16, color: Colors.green.shade800),
-                    const SizedBox(width: 6),
-                    Text(
-                      'تم الحصول عليه في: ${sticker.earnedAt != null ? sticker.earnedAt!.toLocal().toString().substring(0, 10) : "سابقاً"}',
-                      style: TextStyle(fontSize: 12, color: Colors.green.shade900),
-                    ),
-                  ],
-                ),
+            Text(
+              sticker.description,
+              style: const TextStyle(
+                fontSize: 14,
+                height: 1.55,
+                color: SadeedColors.charcoalSecondary,
               ),
-            ] else ...[
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade100,
-                  borderRadius: BorderRadius.circular(8),
+            ),
+            const SizedBox(height: 14),
+            if (sticker.isEarned)
+              SadeedBanner.info(
+                icon: Icons.check_circle_outline_rounded,
+                message: s.t(
+                  'تم الحصول عليه في: ${sticker.earnedAt != null ? sticker.earnedAt!.toLocal().toString().substring(0, 10) : "سابقاً"}',
+                  'Earned on: ${sticker.earnedAt != null ? sticker.earnedAt!.toLocal().toString().substring(0, 10) : "Previously"}',
                 ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.info_outline, size: 16, color: Colors.grey),
-                    const SizedBox(width: 6),
-                    const Text('هذا الإنجاز مقفل حالياً. استمر بالدراسة للحصول عليه!', style: TextStyle(fontSize: 12)),
-                  ],
+              )
+            else
+              SadeedBanner(
+                icon: Icons.info_outline_rounded,
+                message: s.t(
+                  'هذا الإنجاز مقفل حالياً. استمر بالدراسة للحصول عليه!',
+                  'This achievement is locked. Keep studying to unlock it!',
                 ),
+                backgroundColor: SadeedColors.recessedIvory,
+                foregroundColor: SadeedColors.charcoalSecondary,
+                borderColor: SadeedColors.hairlineBorder,
               ),
-            ],
           ],
         ),
         actions: [
           FilledButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('حسناً'),
+            child: Text(s.ok),
           ),
         ],
       ),
@@ -103,148 +129,223 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final earnedCount = _stickers.where((s) => s.isEarned).length;
+    final s = SadeedStrings.of(context);
+    final earnedCount = _stickers.where((st) => st.isEarned).length;
+    final total = _stickers.length;
+    final progress = total > 0 ? earnedCount / total : 0.0;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('دفتر الإنجازات والملصقات'),
+        title: Text(s.t('دفتر الإنجازات والملصقات', 'Achievements')),
         actions: [
           IconButton(
-            tooltip: 'تحديث',
-            icon: const Icon(Icons.refresh),
+            tooltip: s.refresh,
+            icon: const Icon(Icons.refresh_rounded, size: 21),
             onPressed: _loadStickers,
           ),
+          const SizedBox(width: 4),
         ],
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1, color: SadeedColors.hairlineBorder),
+        ),
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? SadeedLoadingState(
+              message: s.t('جارٍ تحميل إنجازاتك...', 'Loading achievements...'),
+            )
           : ListView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
               children: [
-                // Header Banner
+                // Editorial Progress Banner
                 Container(
-                  padding: const EdgeInsets.all(18),
+                  padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [Colors.amber.shade800, Colors.orange.shade900],
-                      begin: Alignment.topRight,
-                      end: Alignment.bottomLeft,
+                    color: SadeedColors.deepForestGreen,
+                    borderRadius: BorderRadius.circular(SadeedRadii.lg),
+                    border: Border.all(
+                      color: SadeedColors.champagneGold.withValues(alpha: 0.45),
                     ),
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.amber.withValues(alpha: 0.3),
-                        blurRadius: 8,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
                   ),
-                  child: Row(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.2),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(Icons.emoji_events, color: Colors.white, size: 36),
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.1),
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: SadeedColors.champagneGold
+                                    .withValues(alpha: 0.55),
+                              ),
+                            ),
+                            child: const Icon(
+                              Icons.emoji_events_rounded,
+                              color: SadeedColors.champagneGold,
+                              size: 28,
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  s.t(
+                                    'دفتر إنجازاتك الدراسية',
+                                    'Your Study Milestones',
+                                  ),
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 17.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  s.t(
+                                    'جمعت $earnedCount من أصل $total ملصق',
+                                    '$earnedCount of $total badges earned',
+                                  ),
+                                  style: TextStyle(
+                                    color: Colors.white.withValues(alpha: 0.8),
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'دفتر إنجازاتك الدراسية 🏆',
-                              style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              'جمعت $earnedCount من أصل ${_stickers.length} ملصق',
-                              style: const TextStyle(color: Colors.white70, fontSize: 13),
-                            ),
-                          ],
+                      const SizedBox(height: 16),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(4),
+                        child: LinearProgressIndicator(
+                          value: progress,
+                          minHeight: 6,
+                          backgroundColor: Colors.white.withValues(alpha: 0.15),
+                          valueColor: const AlwaysStoppedAnimation<Color>(
+                            SadeedColors.champagneGold,
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 22),
 
-                const Text(
-                  'شبكة الملصقات',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                SadeedSectionHeader(
+                  title: s.t('شبكة الملصقات', 'Badge Collection'),
+                  subtitle: s.t(
+                    'اضغط على أي ملصق لعرض تفاصيله',
+                    'Tap any badge to view details',
+                  ),
                 ),
                 const SizedBox(height: 12),
 
-                // Stickers Grid
-                GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 12,
-                    mainAxisSpacing: 12,
-                    childAspectRatio: 0.95,
+                if (_stickers.isEmpty)
+                  SadeedEmptyState(
+                    icon: Icons.emoji_events_outlined,
+                    title: s.t('لا توجد ملصقات حالياً', 'No badges yet'),
+                    subtitle: s.t(
+                      'ابدأ الدراسة وإضافة الملفات لفتح إنجازاتك.',
+                      'Start studying and adding documents to unlock badges.',
+                    ),
+                  )
+                else
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 12,
+                      childAspectRatio: 0.96,
+                    ),
+                    itemCount: _stickers.length,
+                    itemBuilder: (ctx, idx) =>
+                        _buildStickerTile(_stickers[idx], s),
                   ),
-                  itemCount: _stickers.length,
-                  itemBuilder: (ctx, idx) => _buildStickerTile(_stickers[idx]),
-                ),
               ],
             ),
     );
   }
 
-  Widget _buildStickerTile(StickerEntity sticker) {
+  Widget _buildStickerTile(StickerEntity sticker, SadeedStrings s) {
     final isEarned = sticker.isEarned;
 
     return InkWell(
       onTap: () => _showStickerDetails(sticker),
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(SadeedRadii.lg),
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: isEarned ? Colors.amber.shade50 : Colors.grey.shade100,
-          borderRadius: BorderRadius.circular(16),
+          color:
+              isEarned ? SadeedColors.purePaper : SadeedColors.recessedIvory,
+          borderRadius: BorderRadius.circular(SadeedRadii.lg),
           border: Border.all(
-            color: isEarned ? Colors.amber.shade400 : Colors.grey.shade300,
-            width: isEarned ? 2 : 1,
+            color: isEarned
+                ? SadeedColors.goldBorder
+                : SadeedColors.hairlineBorder,
+            width: isEarned ? 1.4 : 1,
           ),
-          boxShadow: isEarned
-              ? [BoxShadow(color: Colors.amber.withValues(alpha: 0.15), blurRadius: 6, offset: const Offset(0, 3))]
-              : null,
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            CircleAvatar(
-              radius: 28,
-              backgroundColor: isEarned ? Colors.amber.shade100 : Colors.grey.shade300,
+            Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                color: isEarned
+                    ? SadeedColors.champagneGoldTint
+                    : SadeedColors.warmIvory,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: isEarned
+                      ? SadeedColors.champagneGold
+                      : SadeedColors.hairlineBorder,
+                ),
+              ),
               child: Icon(
-                isEarned ? Icons.military_tech : Icons.lock_outline,
-                color: isEarned ? Colors.amber.shade900 : Colors.grey.shade600,
-                size: 32,
+                isEarned
+                    ? Icons.military_tech_rounded
+                    : Icons.lock_outline_rounded,
+                color: isEarned
+                    ? SadeedColors.champagneGoldDark
+                    : SadeedColors.charcoalTertiary,
+                size: 28,
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             Text(
               sticker.name,
               style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 13,
-                color: isEarned ? Colors.black87 : Colors.grey.shade600,
+                fontWeight: FontWeight.w700,
+                fontSize: 13.5,
+                color: isEarned
+                    ? SadeedColors.charcoal
+                    : SadeedColors.charcoalSecondary,
               ),
               textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
             ),
-            const SizedBox(height: 4),
-            Text(
-              isEarned ? 'مكتسب ✨' : 'مقفل 🔒',
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.bold,
-                color: isEarned ? Colors.green.shade800 : Colors.grey.shade500,
-              ),
-            ),
+            const SizedBox(height: 6),
+            isEarned
+                ? SadeedStatusPill.gold(label: s.t('مكتسب', 'Earned'))
+                : Text(
+                    s.t('مقفل', 'Locked'),
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: SadeedColors.charcoalTertiary,
+                    ),
+                  ),
           ],
         ),
       ),

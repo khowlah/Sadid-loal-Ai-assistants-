@@ -1,52 +1,45 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="100%" height="100%">
   <defs>
-    <!-- Background Gradients -->
     <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#090714"/>
-      <stop offset="40%" stop-color="#110E2E"/>
-      <stop offset="80%" stop-color="#181342"/>
-      <stop offset="100%" stop-color="#0B091A"/>
+      <stop offset="0%" stop-color="#091D17"/>
+      <stop offset="45%" stop-color="#0E2B23"/>
+      <stop offset="100%" stop-color="#143B31"/>
     </linearGradient>
 
-    <radialGradient id="glowPurple" cx="20%" cy="40%" r="45%">
-      <stop offset="0%" stop-color="#7C3AED" stop-opacity="0.45"/>
-      <stop offset="100%" stop-color="#7C3AED" stop-opacity="0"/>
+    <radialGradient id="glowGold" cx="82%" cy="22%" r="48%">
+      <stop offset="0%" stop-color="#C4974C" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#C4974C" stop-opacity="0"/>
     </radialGradient>
 
-    <radialGradient id="glowCyan" cx="85%" cy="30%" r="50%">
-      <stop offset="0%" stop-color="#06B6D4" stop-opacity="0.25"/>
-      <stop offset="100%" stop-color="#06B6D4" stop-opacity="0"/>
+    <radialGradient id="glowSage" cx="18%" cy="75%" r="48%">
+      <stop offset="0%" stop-color="#266549" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#266549" stop-opacity="0"/>
     </radialGradient>
+
+    <linearGradient id="goldBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E2CCA4"/>
+      <stop offset="50%" stop-color="#C4974C"/>
+      <stop offset="100%" stop-color="#946C2B"/>
+    </linearGradient>
 
     <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#FFFFFF"/>
-      <stop offset="50%" stop-color="#E0E7FF"/>
-      <stop offset="100%" stop-color="#C084FC"/>
+      <stop offset="0%" stop-color="#FAF6EE"/>
+      <stop offset="65%" stop-color="#F6EEDF"/>
+      <stop offset="100%" stop-color="#E2CCA4"/>
     </linearGradient>
 
-    <linearGradient id="brandBorder" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#A855F7"/>
-      <stop offset="50%" stop-color="#6366F1"/>
-      <stop offset="100%" stop-color="#06B6D4"/>
-    </linearGradient>
-
-    <linearGradient id="chipGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#1E1B4B" stop-opacity="0.9"/>
-      <stop offset="100%" stop-color="#312E81" stop-opacity="0.9"/>
-    </linearGradient>
-
-    <filter id="bannerShadow" x="-10%" y="-10%" width="120%" height="120%">
-      <feDropShadow dx="0" dy="10" stdDeviation="20" flood-color="#8B5CF6" flood-opacity="0.3"/>
+    <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="10" stdDeviation="18" flood-color="#06120E" flood-opacity="0.55"/>
     </filter>
   </defs>
 
-  <!-- Background Base -->
+  <!-- Background -->
   <rect width="1200" height="420" fill="url(#bgGrad)"/>
-  <rect width="1200" height="420" fill="url(#glowPurple)"/>
-  <rect width="1200" height="420" fill="url(#glowCyan)"/>
+  <rect width="1200" height="420" fill="url(#glowGold)"/>
+  <rect width="1200" height="420" fill="url(#glowSage)"/>
 
-  <!-- Tech Grid Background Pattern -->
-  <g opacity="0.07" stroke="#FFFFFF" stroke-width="1">
+  <!-- Subtle Geometric Grid -->
+  <g opacity="0.06" stroke="#FAF6EE" stroke-width="1">
     <line x1="0" y1="70" x2="1200" y2="70"/>
     <line x1="0" y1="140" x2="1200" y2="140"/>
     <line x1="0" y1="210" x2="1200" y2="210"/>
@@ -61,93 +54,99 @@
     <line x1="1050" y1="0" x2="1050" y2="420"/>
   </g>
 
-  <!-- Left: Futuristic Logo Emblem -->
-  <g transform="translate(70, 75)" filter="url(#bannerShadow)">
-    <!-- Container Card -->
-    <rect x="0" y="0" width="270" height="270" rx="48" fill="#131033" stroke="url(#brandBorder)" stroke-width="3"/>
-    
-    <!-- PDF Document Silhouette -->
-    <path d="M75 55 H 155 L 195 95 V 205 C 195 212 189 218 182 218 H 75 C 68 218 62 212 62 205 V 68 C 62 61 68 55 75 55 Z" 
-          fill="#1E1B4B" stroke="#6366F1" stroke-width="2.5"/>
-    <path d="M 155 55 V 90 C 155 93 158 95 161 95 H 195 Z" fill="#2E2868" stroke="#6366F1" stroke-width="2"/>
+  <!-- Left Emblem Card -->
+  <g transform="translate(65, 72)" filter="url(#cardShadow)">
+    <rect x="0" y="0" width="276" height="276" rx="48" fill="#FAF6EE" stroke="url(#goldBorder)" stroke-width="3.5"/>
 
-    <!-- Document Lines -->
-    <rect x="85" y="115" width="55" height="5" rx="2.5" fill="#4F46E5"/>
-    <rect x="85" y="130" width="75" height="5" rx="2.5" fill="#4F46E5" opacity="0.7"/>
-    <rect x="85" y="145" width="65" height="5" rx="2.5" fill="#4F46E5" opacity="0.7"/>
+    <!-- Gold Orbital Ring -->
+    <ellipse cx="138" cy="148" rx="108" ry="42" transform="rotate(-14 138 148)" fill="none" stroke="url(#goldBorder)" stroke-width="5" opacity="0.85"/>
 
-    <!-- Neural Circuit Overlay -->
-    <circle cx="170" cy="175" r="5" fill="#06B6D4"/>
-    <circle cx="135" cy="190" r="4" fill="#A855F7"/>
-    <circle cx="195" cy="140" r="4" fill="#38BDF8"/>
-    <line x1="135" y1="190" x2="170" y2="175" stroke="#A855F7" stroke-width="1.8" stroke-dasharray="3 3"/>
-    <line x1="170" y1="175" x2="195" y2="140" stroke="#06B6D4" stroke-width="1.8"/>
+    <!-- Open Book Silhouette -->
+    <path d="M48 168 Q93 142 138 165 Q183 142 228 168 L216 196 Q177 174 138 192 Q99 174 60 196 Z" fill="#143B31"/>
+    <path d="M62 161 Q100 140 138 158 Q176 140 214 161 L208 176 Q174 156 138 173 Q102 156 68 176 Z" fill="#C4974C" opacity="0.9"/>
 
-    <!-- AI Star Sparkle -->
-    <path d="M 170 175 Q 170 145 185 145 Q 170 145 170 115 Q 170 145 155 145 Q 170 145 170 175 Z" fill="#38BDF8"/>
+    <!-- Study Companion Head + Graduation Cap -->
+    <rect x="96" y="88" width="84" height="58" rx="26" fill="#0E2B23" stroke="#C4974C" stroke-width="2.5"/>
+    <rect x="108" y="99" width="60" height="36" rx="16" fill="#091D17"/>
+    <!-- Happy Eyes -->
+    <path d="M120 119 Q126 111 132 119" fill="none" stroke="#FAF6EE" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M144 119 Q150 111 156 119" fill="none" stroke="#FAF6EE" stroke-width="3.2" stroke-linecap="round"/>
 
-    <!-- Dual Badges at bottom -->
-    <rect x="75" y="178" width="46" height="22" rx="6" fill="url(#brandBorder)"/>
-    <text x="98" y="193" font-family="'Segoe UI', sans-serif" font-weight="bold" font-size="10.5" fill="#FFF" text-anchor="middle">PDF</text>
-    
-    <rect x="127" y="178" width="46" height="22" rx="6" fill="#10B981"/>
-    <text x="150" y="193" font-family="'Segoe UI', sans-serif" font-weight="bold" font-size="10.5" fill="#FFF" text-anchor="middle">RAG</text>
+    <!-- Graduation Cap -->
+    <polygon points="138,44 82,66 138,88 194,66" fill="#143B31" stroke="#C4974C" stroke-width="2"/>
+    <line x1="176" y1="73" x2="176" y2="102" stroke="#C4974C" stroke-width="2.5"/>
+    <circle cx="176" cy="105" r="4.5" fill="#C4974C"/>
+
+    <!-- Sparkles -->
+    <path d="M62 72 Q62 56 76 56 Q62 56 62 40 Q62 56 48 56 Q62 56 62 72 Z" fill="#C4974C"/>
+    <path d="M84 96 Q84 87 92 87 Q84 87 84 78 Q84 87 76 87 Q84 87 84 96 Z" fill="#C4974C" opacity="0.8"/>
+
+    <!-- Verified Check Badge -->
+    <circle cx="204" cy="176" r="19" fill="#143B31" stroke="#FAF6EE" stroke-width="2.5"/>
+    <path d="M195 176 L201 182 L213 169" fill="none" stroke="#FAF6EE" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Bottom Brand Pill -->
+    <rect x="64" y="218" width="148" height="32" rx="16" fill="#143B31"/>
+    <text x="138" y="239" font-family="'Segoe UI', 'Cairo', sans-serif" font-weight="800" font-size="14" fill="#FAF6EE" text-anchor="middle">سديد • SADEED</text>
   </g>
 
-  <!-- Right: Typography & Details -->
-  <g transform="translate(390, 75)">
-    <!-- Top Super-Tag -->
-    <g transform="translate(0, 10)">
-      <rect x="0" y="0" width="310" height="28" rx="14" fill="#1E1B4B" stroke="#6366F1" stroke-width="1.2"/>
-      <circle cx="14" cy="14" r="5" fill="#10B981"/>
-      <text x="30" y="19" font-family="'Segoe UI', sans-serif" font-weight="600" font-size="12" fill="#A5B4FC" letter-spacing="1">LOCAL AI &amp; DOCUMENT INTELLIGENCE</text>
+  <!-- Right Typography & Tech Stack -->
+  <g transform="translate(382, 68)">
+    <!-- Top Tag -->
+    <g transform="translate(0, 6)">
+      <rect x="0" y="0" width="360" height="30" rx="15" fill="#091D17" stroke="#C4974C" stroke-width="1.2"/>
+      <circle cx="16" cy="15" r="5" fill="#266549" stroke="#E2CCA4" stroke-width="1"/>
+      <text x="32" y="20" font-family="'Segoe UI', sans-serif" font-weight="700" font-size="12" fill="#E2CCA4" letter-spacing="1.1">100% ON-DEVICE • ZERO CLOUD • PRIVACY FIRST</text>
     </g>
 
     <!-- Main Title -->
-    <text x="0" y="92" font-family="'Segoe UI', -apple-system, Roboto, sans-serif" font-weight="900" font-size="48" fill="url(#titleGrad)" letter-spacing="-0.5">
-      PDF RAG Assistant
+    <text x="0" y="92" font-family="'Segoe UI', -apple-system, Roboto, sans-serif" font-weight="900" font-size="46" fill="url(#titleGrad)" letter-spacing="-0.5">
+      Sadeed (سديد) AI Companion
     </text>
 
-    <!-- Subtitle Arabic -->
-    <text x="0" y="134" font-family="'Cairo', 'Segoe UI', sans-serif" font-weight="700" font-size="20" fill="#38BDF8">
-      مساعد المستندات الذكي المعتمد على تقنية الاسترجاع المعزز بالتوليد (RAG)
+    <!-- Arabic Subtitle -->
+    <text x="0" y="132" font-family="'Cairo', 'Segoe UI', sans-serif" font-weight="700" font-size="20" fill="#E2CCA4">
+      رفيق الدراسة الذكي أوفلاين • محرك استرجاع هجين، استدلال GGUF محلي، وتكرار متباعد SM-2
     </text>
 
-    <!-- Subtitle English description -->
-    <text x="0" y="165" font-family="'Segoe UI', sans-serif" font-weight="400" font-size="15" fill="#94A3B8">
-      Offline-capable Cross-Platform Flutter Desktop App powered by FastAPI, Qwen2.5 LLM, and MiniLM Embeddings.
+    <!-- English Subtitle -->
+    <text x="0" y="164" font-family="'Segoe UI', sans-serif" font-weight="400" font-size="14.5" fill="#CDE0D4">
+      Flutter &amp; Dart client powered by llama.cpp (llamadart), Multilingual-E5 + BM25Okapi, Tesseract OCR &amp; SQLite.
     </text>
 
-    <!-- Tech Stack Feature Pills -->
-    <g transform="translate(0, 205)">
-      <!-- Pill 1: Flutter -->
+    <!-- Tech Pills Row 1 -->
+    <g transform="translate(0, 198)">
       <g transform="translate(0, 0)">
-        <rect x="0" y="0" width="125" height="34" rx="17" fill="url(#chipGrad)" stroke="#38BDF8" stroke-width="1.2"/>
-        <text x="62" y="22" font-family="'Segoe UI', sans-serif" font-weight="600" font-size="13" fill="#E0F2FE" text-anchor="middle">⚡ Flutter 3</text>
+        <rect x="0" y="0" width="142" height="34" rx="17" fill="#091D17" stroke="#E2CCA4" stroke-width="1.2"/>
+        <text x="71" y="22" font-family="'Segoe UI', sans-serif" font-weight="600" font-size="12.5" fill="#FAF6EE" text-anchor="middle">⚡ Flutter 3 &amp; Dart</text>
       </g>
-
-      <!-- Pill 2: FastAPI -->
-      <g transform="translate(135, 0)">
-        <rect x="0" y="0" width="115" height="34" rx="17" fill="url(#chipGrad)" stroke="#10B981" stroke-width="1.2"/>
-        <text x="57" y="22" font-family="'Segoe UI', sans-serif" font-weight="600" font-size="13" fill="#D1FAE5" text-anchor="middle">🚀 FastAPI</text>
+      <g transform="translate(152, 0)">
+        <rect x="0" y="0" width="176" height="34" rx="17" fill="#091D17" stroke="#C4974C" stroke-width="1.2"/>
+        <text x="88" y="22" font-family="'Segoe UI', sans-serif" font-weight="600" font-size="12.5" fill="#F6EEDF" text-anchor="middle">🧠 llama.cpp (llamadart)</text>
       </g>
-
-      <!-- Pill 3: Qwen2.5 LLM -->
-      <g transform="translate(260, 0)">
-        <rect x="0" y="0" width="135" height="34" rx="17" fill="url(#chipGrad)" stroke="#A855F7" stroke-width="1.2"/>
-        <text x="67" y="22" font-family="'Segoe UI', sans-serif" font-weight="600" font-size="13" fill="#F3E8FF" text-anchor="middle">🧠 Qwen2.5-0.5B</text>
+      <g transform="translate(338, 0)">
+        <rect x="0" y="0" width="208" height="34" rx="17" fill="#091D17" stroke="#7D8882" stroke-width="1.2"/>
+        <text x="104" y="22" font-family="'Segoe UI', sans-serif" font-weight="600" font-size="12.5" fill="#E7EFE9" text-anchor="middle">🔍 E5-Small + BM25 Hybrid</text>
       </g>
-
-      <!-- Pill 4: MiniLM Embeddings -->
-      <g transform="translate(405, 0)">
-        <rect x="0" y="0" width="150" height="34" rx="17" fill="url(#chipGrad)" stroke="#818CF8" stroke-width="1.2"/>
-        <text x="75" y="22" font-family="'Segoe UI', sans-serif" font-weight="600" font-size="13" fill="#E0E7FF" text-anchor="middle">🔍 all-MiniLM-L6-v2</text>
+      <g transform="translate(556, 0)">
+        <rect x="0" y="0" width="192" height="34" rx="17" fill="#091D17" stroke="#C4974C" stroke-width="1.2"/>
+        <text x="96" y="22" font-family="'Segoe UI', sans-serif" font-weight="600" font-size="12.5" fill="#FAF6EE" text-anchor="middle">📄 PDFium + Tesseract OCR</text>
       </g>
+    </g>
 
-      <!-- Pill 5: Guardrails -->
-      <g transform="translate(565, 0)">
-        <rect x="0" y="0" width="180" height="34" rx="17" fill="url(#chipGrad)" stroke="#F59E0B" stroke-width="1.2"/>
-        <text x="90" y="22" font-family="'Segoe UI', sans-serif" font-weight="600" font-size="13" fill="#FEF3C7" text-anchor="middle">🛡️ Semantic Validator</text>
+    <!-- Tech Pills Row 2 -->
+    <g transform="translate(0, 244)">
+      <g transform="translate(0, 0)">
+        <rect x="0" y="0" width="176" height="34" rx="17" fill="#091D17" stroke="#7D8882" stroke-width="1.2"/>
+        <text x="88" y="22" font-family="'Segoe UI', sans-serif" font-weight="600" font-size="12.5" fill="#E7EFE9" text-anchor="middle">🗄️ SQLite (23 Tables)</text>
+      </g>
+      <g transform="translate(186, 0)">
+        <rect x="0" y="0" width="194" height="34" rx="17" fill="#091D17" stroke="#E2CCA4" stroke-width="1.2"/>
+        <text x="97" y="22" font-family="'Segoe UI', sans-serif" font-weight="600" font-size="12.5" fill="#FAF6EE" text-anchor="middle">🛡️ Guardrail &amp; 3-Tier Memory</text>
+      </g>
+      <g transform="translate(390, 0)">
+        <rect x="0" y="0" width="190" height="34" rx="17" fill="#091D17" stroke="#C4974C" stroke-width="1.2"/>
+        <text x="95" y="22" font-family="'Segoe UI', sans-serif" font-weight="600" font-size="12.5" fill="#F6EEDF" text-anchor="middle">🎓 SM-2 Spaced Repetition</text>
       </g>
     </g>
   </g>

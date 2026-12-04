@@ -20,8 +20,8 @@ class LocalStorageService {
 
   Future<String> calculateChecksum(File file) async {
     try {
-      final bytes = await file.readAsBytes();
-      return sha256.convert(bytes).toString();
+      final digest = await sha256.bind(file.openRead()).first;
+      return digest.toString();
     } catch (_) {
       // Fallback simple checksum if file read fails
       return file.lengthSync().toString();

@@ -31,15 +31,80 @@ class AppDatabase {
 
     return await openDatabase(
       dbPath,
-      version: 1,
+      version: 4,
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
       },
       onCreate: _onCreate,
+      onUpgrade: _onUpgrade,
       onOpen: (db) async {
-        await _fixExistingReversedData(db);
+        await _fixExistingReversedDataOnce(db);
       },
     );
+  }
+
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      final cols = await db.rawQuery('PRAGMA table_info(conversations)');
+      final existing = cols.map((c) => c['name'] as String).toSet();
+      if (!existing.contains('rolling_summary')) {
+        await db.execute('ALTER TABLE conversations ADD COLUMN rolling_summary TEXT');
+      }
+      if (!existing.contains('active_topic')) {
+        await db.execute('ALTER TABLE conversations ADD COLUMN active_topic TEXT');
+      }
+      if (!existing.contains('key_entities')) {
+        await db.execute('ALTER TABLE conversations ADD COLUMN key_entities TEXT');
+      }
+      if (!existing.contains('last_mode')) {
+        await db.execute("ALTER TABLE conversations ADD COLUMN last_mode TEXT DEFAULT 'general'");
+      }
+    }
+    if (oldVersion < 3) {
+      final docCols = await db.rawQuery('PRAGMA table_info(documents)');
+      final existingDocCols = docCols.map((c) => c['name'] as String).toSet();
+      if (!existingDocCols.contains('document_summary')) {
+        await db.execute('ALTER TABLE documents ADD COLUMN document_summary TEXT');
+      }
+      if (!existingDocCols.contains('document_outline')) {
+        await db.execute('ALTER TABLE documents ADD COLUMN document_outline TEXT');
+      }
+    }
+    if (oldVersion < 4) {
+      final msgCols = await db.rawQuery('PRAGMA table_info(messages)');
+      final existingMsgCols = msgCols.map((c) => c['name'] as String).toSet();
+      if (!existingMsgCols.contains('model_id')) {
+        await db.execute('ALTER TABLE messages ADD COLUMN model_id TEXT');
+      }
+      if (!existingMsgCols.contains('model_name')) {
+        await db.execute('ALTER TABLE messages ADD COLUMN model_name TEXT');
+      }
+      if (!existingMsgCols.contains('response_mode')) {
+        await db.execute('ALTER TABLE messages ADD COLUMN response_mode TEXT');
+      }
+    }
+  }
+
+  Future<void> _fixExistingReversedDataOnce(Database db) async {
+    try {
+      final flag = await db.query(
+        'app_settings',
+        where: 'setting_key = ?',
+        whereArgs: ['arabic_migration_v1_done'],
+      );
+      if (flag.isNotEmpty) return;
+      await _fixExistingReversedData(db);
+      await db.insert(
+        'app_settings',
+        {
+          'id': 'cfg_arabic_mig_v1',
+          'setting_key': 'arabic_migration_v1_done',
+          'setting_value': 'true',
+          'updated_at': DateTime.now().toUtc().toIso8601String(),
+        },
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+    } catch (_) {}
   }
 
   Future<void> _fixExistingReversedData(Database db) async {
@@ -141,6 +206,8 @@ class AppDatabase {
         extracted_text_available INTEGER DEFAULT 0,
         needs_ocr INTEGER DEFAULT 0,
         embedding_model_id TEXT DEFAULT 'local-minilm-v2',
+        document_summary TEXT,
+        document_outline TEXT,
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,
         last_processed_at TEXT
@@ -173,6 +240,8 @@ class AppDatabase {
         page_end INTEGER NOT NULL,
         token_count INTEGER DEFAULT 0,
         embedding_model_id TEXT DEFAULT 'local-minilm-v2',
+        document_summary TEXT,
+        document_outline TEXT,
         created_at TEXT NOT NULL,
         FOREIGN KEY (document_id) REFERENCES documents (id) ON DELETE CASCADE,
         FOREIGN KEY (page_id) REFERENCES document_pages (id) ON DELETE SET NULL
@@ -201,7 +270,11 @@ class AppDatabase {
         title TEXT NOT NULL,
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,
-        is_archived INTEGER DEFAULT 0
+        is_archived INTEGER DEFAULT 0,
+        rolling_summary TEXT,
+        active_topic TEXT,
+        key_entities TEXT,
+        last_mode TEXT DEFAULT 'general'
       )
     ''');
 
@@ -227,6 +300,9 @@ class AppDatabase {
         status TEXT DEFAULT 'completed',
         created_at TEXT NOT NULL,
         error_message TEXT,
+        model_id TEXT,
+        model_name TEXT,
+        response_mode TEXT,
         FOREIGN KEY (conversation_id) REFERENCES conversations (id) ON DELETE CASCADE
       )
     ''');

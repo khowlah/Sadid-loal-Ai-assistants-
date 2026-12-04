@@ -4,9 +4,18 @@ import 'library/library_screen.dart';
 import 'assistant/assistant_screen.dart';
 import 'smart_study/smart_study_screen.dart';
 import 'achievements/achievements_screen.dart';
+import 'shared/localization/app_strings.dart';
+import 'shared/theme/sadeed_theme.dart';
 
 class MainNavigationScreen extends StatefulWidget {
-  const MainNavigationScreen({super.key});
+  final Locale currentLocale;
+  final ValueChanged<Locale>? onLocaleChanged;
+
+  const MainNavigationScreen({
+    super.key,
+    this.currentLocale = const Locale('ar'),
+    this.onLocaleChanged,
+  });
 
   @override
   State<MainNavigationScreen> createState() => _MainNavigationScreenState();
@@ -21,15 +30,21 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = SadeedStrings.of(context);
     final screens = [
       HomeScreen(
         onNavigateToLibrary: () => _navigateToIndex(1),
         onNavigateToAssistant: () => _navigateToIndex(2),
         onNavigateToStudy: () => _navigateToIndex(3),
         onNavigateToStickers: () => _navigateToIndex(4),
+        currentLocale: widget.currentLocale,
+        onLocaleChanged: widget.onLocaleChanged,
       ),
       const LibraryScreen(),
-      const AssistantScreen(),
+      AssistantScreen(
+        currentLocale: widget.currentLocale,
+        onLocaleChanged: widget.onLocaleChanged,
+      ),
       const SmartStudyScreen(),
       const AchievementsScreen(),
     ];
@@ -39,36 +54,44 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         index: _currentIndex,
         children: screens,
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _currentIndex,
-        onDestinationSelected: _navigateToIndex,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'الرئيسية',
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          color: SadeedColors.purePaper,
+          border: Border(
+            top: BorderSide(color: SadeedColors.hairlineBorder, width: 1),
           ),
-          NavigationDestination(
-            icon: Icon(Icons.folder_outlined),
-            selectedIcon: Icon(Icons.folder),
-            label: 'مكتبتي',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.chat_bubble_outline),
-            selectedIcon: Icon(Icons.chat_bubble),
-            label: 'المساعد',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.quiz_outlined),
-            selectedIcon: Icon(Icons.quiz),
-            label: 'اختبر نفسك',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.emoji_events_outlined),
-            selectedIcon: Icon(Icons.emoji_events),
-            label: 'الإنجازات',
-          ),
-        ],
+        ),
+        child: NavigationBar(
+          selectedIndex: _currentIndex,
+          onDestinationSelected: _navigateToIndex,
+          destinations: [
+            NavigationDestination(
+              icon: const Icon(Icons.home_outlined),
+              selectedIcon: const Icon(Icons.home_rounded),
+              label: s.navHome,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.folder_outlined),
+              selectedIcon: const Icon(Icons.folder_rounded),
+              label: s.navLibrary,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.chat_bubble_outline_rounded),
+              selectedIcon: const Icon(Icons.chat_bubble_rounded),
+              label: s.navAssistant,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.quiz_outlined),
+              selectedIcon: const Icon(Icons.quiz_rounded),
+              label: s.navStudy,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.emoji_events_outlined),
+              selectedIcon: const Icon(Icons.emoji_events_rounded),
+              label: s.navAchievements,
+            ),
+          ],
+        ),
       ),
     );
   }
